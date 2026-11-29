@@ -1,0 +1,129 @@
+name: Deploy Matcha Server
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "matcha-frontend/**"
+      - "matcha-backend/**"
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes
+        id: filter
+        shell: bash
+        run: |
+          BEFORE="${{ github.event.before }}"
+
+          if [[ "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            CHANGED=$(git ls-tree -r --name-only "$GITHUB_SHA")
+          else
+            CHANGED=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          fi
+
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -q '^matcha-frontend/'; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -q '^matcha-backend/'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-image-deploy.yml
+    secrets: inherit
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-image-deploy.yml
+    secrets: inherit
+
+  deploy:
+    needs:
+      - changes
+      - frontend
+      - backend
+
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      (needs.changes.outputs.frontend == 'true' ||
+       needs.changes.outputs.backend == 'true') &&
+      (needs.frontend.result == 'success' ||
+       needs.frontend.result == 'skipped') &&
+      (needs.backend.result == 'success' ||
+       needs.backend.result == 'skipped')
+
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Create GitHub deployment
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RESPONSE=$(gh api repos/${{ github.repository }}/deployments \
+            -f ref="${{ github.sha }}" \
+            -f environment="production" \
+            -F auto_merge=false \
+            -F required_contexts[])
+
+          echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
+
+      - name: Pull latest images
+        run: |
+          docker compose \
+            -p infra \
+            -f /deploy/matcha.docker-compose.yml \
+            pull
+
+      - name: Restart updated containers
+        run: |
+          docker compose \
+            -p infra \
+            -f /deploy/matcha.docker-compose.yml \
+            up -d
+
+      - name: Mark deployment successful
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="success" \
+            -f environment_url="https://adopte-ton-dev.ruinfo.dev" \
+            -f description="Production deployment successful"
+
+      - name: Mark deployment failed
+        if: failure() && steps.deployment.outputs.id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="failure" \
+            -f description="Production deployment failed"

@@ -1,11 +1,6 @@
 name: Backend Clippy (Lint)
 
 on:
-  push:
-    branches:
-      - "*"
-    paths:
-      - "matcha-backend/**"
   pull_request:
     branches:
       - "*"
