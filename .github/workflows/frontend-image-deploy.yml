@@ -1,11 +1,7 @@
 name: Frontend Image Deploy (docker image)
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "matcha-frontend/**"
+  workflow_call:
 
 permissions:
   contents: read
