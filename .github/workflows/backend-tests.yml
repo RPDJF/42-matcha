@@ -1,11 +1,6 @@
 name: Backend Test Suite
 
 on:
-  push:
-    branches:
-      - "*"
-    paths:
-      - "matcha-backend/**"
   pull_request:
     branches:
       - "*"

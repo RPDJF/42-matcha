@@ -1,11 +1,6 @@
 name: Prettier Check - matcha-frontend
 
 on:
-  push:
-    branches:
-      - "*"
-    paths:
-      - "matcha-frontend/**"
   pull_request:
     branches:
       - "*"
