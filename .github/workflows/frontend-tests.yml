@@ -1,11 +1,6 @@
 name: Frontend Tests - matcha-frontend
 
 on:
-  push:
-    branches:
-      - "*"
-    paths:
-      - "matcha-frontend/**"
   pull_request:
     branches:
       - "*"
