@@ -84,11 +84,11 @@ jobs:
       - name: Pull latest images
         run: |
           docker compose \
-            -f /deploy/42-matcha.docker-compose.yml \
+            -f /deploy/matcha.docker-compose.yml \
             pull
 
       - name: Restart updated containers
         run: |
           docker compose \
-            -f /deploy/42-matcha.docker-compose.yml \
+            -f /deploy/matcha.docker-compose.yml \
             up -d
