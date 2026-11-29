@@ -15,9 +15,13 @@
         <div class="bg-frappe-pink mx-auto aspect-square size-14 rounded-2xl p-3">
           <app-icon name="icon-shield-secured" class="text-latte-maroon size-full" />
         </div>
-        <h2 class="mx-auto text-xl font-bold text-gray-600">Enter your code</h2>
+        <h2 class="mx-auto text-xl font-bold text-gray-600">
+          {{ ('Saisissez votre code' | i18n)() }}
+        </h2>
         <p class="mx-auto text-center text-sm text-gray-600">
-          The code expires shortly. Enter it below to activate your account.
+          {{
+            ('Le code expire bientôt. Saisissez-le ci-dessous pour activer votre compte.' | i18n)()
+          }}
         </p>
         <div class="flex flex-col gap-2">
           <div class="flex h-14 gap-2">
