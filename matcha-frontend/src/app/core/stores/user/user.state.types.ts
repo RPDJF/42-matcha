@@ -1,3 +1,5 @@
+import { UserOnboardingPostPayload } from '../../services/userService/user.service.types';
+
 export interface BaseUser {
   userUUID: string;
   displayName: string;
@@ -28,8 +30,15 @@ export interface FullUser extends BaseUser {
     lat: number;
     lng: number;
   };
+  preferences: {
+    minAge: number;
+    maxAge: number;
+    distance: number;
+  };
 }
 
 export interface PublicUser extends BaseUser {
   distance: number;
 }
+
+export type UserOnboardingUpdateProp = UserOnboardingPostPayload;

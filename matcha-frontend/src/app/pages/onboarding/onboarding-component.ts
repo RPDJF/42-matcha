@@ -8,7 +8,8 @@ import {
   ɵInternalFormsSharedModule,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { map } from 'rxjs';
+import { Store } from '@ngxs/store';
+import { finalize, map } from 'rxjs';
 import { ImageSelectorComponent } from '../../components/forms/inputs/image-selector/image-selector.component';
 import { RadioButtonGroupComponent } from '../../components/forms/inputs/radio-button-group/radio-button-group.component';
 import { RadioButtonComponent } from '../../components/forms/inputs/radio-button-group/radio-button/radio-button.component';
@@ -18,7 +19,8 @@ import { StepperStepComponent } from '../../components/stepper/views/stepper-ste
 import { LeafletMapComponent } from '../../components/wrappers/leaflet-map/leaflet-map.component';
 import { RESEARCH_FILTERS_LIMITS } from '../../core/consts/researchFiltersLimits.consts';
 import { I18nPipe } from '../../core/pipes/i18n/i18n.pipe';
-import { BaseUser } from '../../core/stores/user/user.state.types';
+import { UserOnboardingUpdate } from '../../core/stores/user/user.actions';
+import { BaseUser, UserOnboardingUpdateProp } from '../../core/stores/user/user.state.types';
 import { appFormBase } from '../../directives/forms/form-base.directive';
 import { InputPrimaryDirective } from '../../directives/inputs/input-primary.directive';
 import { MapCoordinates } from './../../components/wrappers/leaflet-map/leaflet-map.component';
@@ -45,12 +47,14 @@ import { MapCoordinates } from './../../components/wrappers/leaflet-map/leaflet-
   },
 })
 export class OnboardingComponent {
+  readonly #store = inject(Store);
   readonly #router = inject(Router);
 
   readonly researchFiltersLimits = RESEARCH_FILTERS_LIMITS;
   readonly maxInterests = 6;
   readonly maxPictures = 6;
   readonly location = signal<MapCoordinates>({ lat: 46.5332, lng: 6.5912 });
+  readonly isLoading = signal(false);
 
   readonly formGroup = new FormGroup({
     pictures: new FormControl<File[]>(
@@ -96,7 +100,7 @@ export class OnboardingComponent {
         Validators.min(this.researchFiltersLimits.MIN_DISTANCE),
         Validators.max(this.researchFiltersLimits.MAX_DISTANCE),
       ]),
-      gender: new FormControl<BaseUser['sexuality']>('heterosexual', [Validators.required]),
+      sexuality: new FormControl<BaseUser['sexuality']>('heterosexual', [Validators.required]),
     }),
   });
 
@@ -105,28 +109,6 @@ export class OnboardingComponent {
       const location = this.location();
       this.formGroup.controls.preferences.controls.location.setValue(
         `${location.lat},${location.lng}`,
-      );
-    });
-
-    this.formGroup.controls.basicInformation.statusChanges.subscribe((status) => {
-      console.log('Basic Information Status:', status);
-      console.log('Current Errors:', this.formGroup.controls.basicInformation.errors);
-      console.log(
-        'First Name Errors:',
-        this.formGroup.controls.basicInformation.controls.firstName.errors,
-      );
-      console.log(
-        'Last Name Errors:',
-        this.formGroup.controls.basicInformation.controls.lastName.errors,
-      );
-      console.log('Age Errors:', this.formGroup.controls.basicInformation.controls.age.errors);
-      console.log(
-        'Gender Errors:',
-        this.formGroup.controls.basicInformation.controls.gender.errors,
-      );
-      console.log(
-        'Biography Errors:',
-        this.formGroup.controls.basicInformation.controls.biography.errors,
       );
     });
   }
@@ -158,12 +140,36 @@ export class OnboardingComponent {
     this.#router.navigate(['']);
   }
 
-  onComplete() {
-    if (this.formGroup.valid) {
-    }
+  get onboardingPayload(): UserOnboardingUpdateProp {
+    const basicInformationsValues = this.formGroup.controls.basicInformation.value;
+    const interests = this.formGroup.controls.interests.value!;
+    const preferences = this.formGroup.controls.preferences.value!;
+
+    return {
+      basicInformation: {
+        biography: basicInformationsValues.biography!,
+        firstName: basicInformationsValues.firstName!,
+        lastName: basicInformationsValues.lastName!,
+        gender: basicInformationsValues.gender!,
+      },
+      interests,
+      preferences: {
+        distance: preferences.distance!,
+        location: preferences.location!,
+        maxAge: preferences.maxAge!,
+        minAge: preferences.minAge!,
+        sexuality: preferences.sexuality!,
+      },
+    };
   }
 
-  onTest(event: any) {
-    console.log(event);
+  onComplete() {
+    if (this.isLoading()) return;
+    if (!this.formGroup.valid) return;
+
+    return this.#store
+      .dispatch(new UserOnboardingUpdate(this.onboardingPayload))
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe(() => this.#router.navigate(['discover']));
   }
 }

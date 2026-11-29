@@ -9,6 +9,7 @@ import { IconComponent } from '../../../icon/icon.component';
   templateUrl: './image-selector.component.html',
 })
 export class ImageSelectorComponent {
+  readonly loading = input<boolean>(false);
   readonly preventSelfControl = input<boolean>(false);
   readonly imageSrc = model<string | null>(null);
   readonly imageChange = output<File>();
