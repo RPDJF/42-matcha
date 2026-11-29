@@ -84,11 +84,13 @@ jobs:
       - name: Pull latest images
         run: |
           docker compose \
+            -p infra \
             -f /deploy/matcha.docker-compose.yml \
             pull
 
       - name: Restart updated containers
         run: |
           docker compose \
+            -p infra \
             -f /deploy/matcha.docker-compose.yml \
             up -d
