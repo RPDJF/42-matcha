@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  deployments: write
 
 jobs:
   changes:
@@ -81,6 +82,19 @@ jobs:
     runs-on: [self-hosted, linux, x64, big-nas-x]
 
     steps:
+      - name: Create GitHub deployment
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RESPONSE=$(gh api repos/${{ github.repository }}/deployments \
+            -f ref="${{ github.sha }}" \
+            -f environment="production" \
+            -F auto_merge=false \
+            -F required_contexts[])
+
+          echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
+
       - name: Pull latest images
         run: |
           docker compose \
@@ -94,3 +108,22 @@ jobs:
             -p infra \
             -f /deploy/matcha.docker-compose.yml \
             up -d
+
+      - name: Mark deployment successful
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="success" \
+            -f environment_url="https://adopte-ton-dev.ruinfo.dev" \
+            -f description="Production deployment successful"
+
+      - name: Mark deployment failed
+        if: failure() && steps.deployment.outputs.id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="failure" \
+            -f description="Production deployment failed"
