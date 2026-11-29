@@ -102,8 +102,14 @@ describe('ValidateComponent', () => {
     ]);
   });
 
-  it('ignores pasted content that is not only digits', () => {
+  it('keeps only the digits from pasted content', () => {
     pasteCode('12a4');
+
+    expect(component.authForm.controls.otp.value).toBe('124');
+  });
+
+  it('ignores pasted content without any digit', () => {
+    pasteCode('abcd');
 
     expect(component.authForm.controls.otp.value).toBe('');
   });
