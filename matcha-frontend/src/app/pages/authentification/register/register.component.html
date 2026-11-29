@@ -17,6 +17,12 @@
           <input
             class="w-full"
             appInputPrimary
+            name="email"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            inputmode="email"
+            [allowPasswordManager]="true"
             [placeholder]="('exemple{domain}' | i18n: { domain: '@email.com' })()"
             [formControl]="authForm.controls.emailAddress"
             icon="icon-email"
@@ -39,6 +45,9 @@
           <input
             class="w-full"
             appInputPrimary
+            name="new-password"
+            autocomplete="new-password"
+            [allowPasswordManager]="true"
             placeholder="••••••••"
             [formControl]="authForm.controls.password"
             icon="icon-locker-locked"
@@ -97,6 +106,9 @@
           <input
             class="w-full"
             appInputPrimary
+            name="confirm-password"
+            autocomplete="new-password"
+            [allowPasswordManager]="true"
             placeholder="••••••••"
             [formControl]="authForm.controls.confirmPassword"
             icon="icon-locker-locked"
@@ -120,6 +132,8 @@
           <input
             class="w-full"
             appInputPrimary
+            name="bday"
+            autocomplete="bday"
             [formControl]="authForm.controls.birthDate"
             icon="icon-calendar"
             type="date"

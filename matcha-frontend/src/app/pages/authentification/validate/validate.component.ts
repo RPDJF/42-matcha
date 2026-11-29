@@ -8,14 +8,14 @@ import { finalize } from 'rxjs';
 import { IconComponent } from '../../../components/icon/icon.component';
 import { I18nPipe } from '../../../core/pipes/i18n/i18n.pipe';
 import { AuthValidate } from '../../../core/stores/auth/auth.actions';
+import { UserSetUser } from '../../../core/stores/user/user.actions';
+import { FullUser } from '../../../core/stores/user/user.state.types';
 import { ButtonPrimaryDirective } from '../../../directives/buttons/button-primary.directive';
 import { appFormPrimary } from '../../../directives/forms/form-primary.directive';
 import { InputPrimaryDirective } from '../../../directives/inputs/input-primary.directive';
 import { HttpErrorHandler } from '../../../helpers/httpErrorHandler.helper';
 import { handleBackendValidators } from '../../../helpers/validators/validators.helper';
 import { AUTHENTIFICATION_VALIDATORS } from '../authentification.const';
-import { UserSetUser } from '../../../core/stores/user/user.actions';
-import { FullUser } from '../../../core/stores/user/user.state.types';
 
 @Component({
   selector: 'app-validate',
@@ -122,28 +122,29 @@ export class ValidateComponent {
   }
 
   onKeydown(event: KeyboardEvent, idx: number): void {
+    event.preventDefault();
+
     const otpControl = this.authForm.controls.otp;
+    const value = otpControl.value ?? '';
+
     if (event.key === 'Backspace' || event.key === 'Delete') {
-      if (otpControl.value?.length ?? 0 > 0) {
-        otpControl.setValue(otpControl.value!.substring(0, otpControl.value!.length - 1));
-      }
-    } else if (otpControl.value!.length < 6 && /^[0-9]$/.test(event.key)) {
-      otpControl.setValue(otpControl.value + event.key);
+      otpControl.setValue(value.slice(0, -1));
+    } else if (/^[0-9]$/.test(event.key) && value.length < 6) {
+      otpControl.setValue(value + event.key);
     }
 
     this.onFocus();
   }
 
-  onPaste(event: ClipboardEvent) {
-    const pastedText = event.clipboardData?.getData('text');
+  onPaste(event: ClipboardEvent): void {
+    event.preventDefault();
 
+    const pastedText = event.clipboardData?.getData('text');
     if (!pastedText) return;
 
-    if (!/^[0-9]+$/.test(pastedText)) {
-      return;
-    }
+    const otp = pastedText.replace(/\D/g, '').substring(0, 6);
 
-    this.authForm.controls.otp.setValue(pastedText.substring(0, 6));
+    this.authForm.controls.otp.setValue(otp);
     this.onFocus();
   }
 }

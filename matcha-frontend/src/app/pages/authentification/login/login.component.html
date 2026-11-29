@@ -17,6 +17,11 @@
           <input
             class="w-full"
             appInputPrimary
+            name="email"
+            autocomplete="username"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
             [allowPasswordManager]="true"
             [placeholder]="('exemple{domain}' | i18n: { domain: '@email.com' })()"
             [formControl]="authForm.controls.email"
@@ -30,6 +35,8 @@
           <input
             class="w-full"
             appInputPrimary
+            name="password"
+            autocomplete="current-password"
             [allowPasswordManager]="true"
             placeholder="••••••••"
             [formControl]="authForm.controls.password"

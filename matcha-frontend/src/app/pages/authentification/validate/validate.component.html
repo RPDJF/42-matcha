@@ -29,10 +29,13 @@
               <input
                 #test
                 [name]="'otp-' + i"
-                readonly
                 class="h-full w-full text-center text-xl font-bold"
                 appInputPrimary
                 type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                autocapitalize="off"
+                spellcheck="false"
                 required
                 maxlength="1"
                 (focus)="onFocus()"
