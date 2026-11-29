@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map, tap } from 'rxjs';
+import { map } from 'rxjs';
 import { RadioButtonGroupComponent } from '../../components/forms/inputs/radio-button-group/radio-button-group.component';
 import { RadioButtonComponent } from '../../components/forms/inputs/radio-button-group/radio-button/radio-button.component';
 import { LayoutHeaderComponent } from '../../components/layout/layout-header/layout-header.component';
@@ -50,7 +50,6 @@ export class NotificationsComponent {
             type: val,
           }) as NotificationListFilter,
       ),
-      tap((val) => console.log('filter changed:', val)),
     ),
     {
       initialValue: undefined,

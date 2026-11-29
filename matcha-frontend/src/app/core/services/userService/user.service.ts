@@ -6,7 +6,11 @@ import { environment } from '../../../../../environments/environment';
 import { UserFetchMe } from '../../stores/user/user.actions';
 import { FullUser } from '../../stores/user/user.state.types';
 import { HydratableService } from '../hydratableService/hydratableService';
-import { UpdateUserProfileProp } from './user.service.types';
+import {
+  UserOnboardingPostPayload,
+  UserOnboardingResponse,
+  UserUpdateProfileProp,
+} from './user.service.types';
 
 @Injectable({
   providedIn: 'root',
@@ -48,7 +52,7 @@ export class UserService extends HydratableService {
       .pipe(catchError(() => of(undefined)));
   }
 
-  updateUserProfile({ emailAddress, password }: UpdateUserProfileProp) {
+  updateUserProfile({ emailAddress, password }: UserUpdateProfileProp) {
     const formData = new FormData();
 
     if (emailAddress) formData.set('EmailAddress', emailAddress);
@@ -59,5 +63,15 @@ export class UserService extends HydratableService {
         enctype: 'multipart/form-data',
       }),
     });
+  }
+
+  fetchUserOnboarding(): Observable<UserOnboardingResponse> {
+    return this.#httpClient.get<UserOnboardingResponse>(
+      `${environment.CORE_ENDPOINT}/v1/users/onboarding`,
+    );
+  }
+
+  postUserOnboarding(prop: UserOnboardingPostPayload): Observable<void> {
+    return this.#httpClient.post<void>(`${environment.CORE_ENDPOINT}/v1/users/onboarding`, prop);
   }
 }

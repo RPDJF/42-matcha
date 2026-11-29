@@ -17,7 +17,13 @@
           <input
             class="w-full"
             appInputPrimary
-            [placeholder]="('ton@email.com' | i18n)()"
+            name="email"
+            autocomplete="username"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
+            [allowPasswordManager]="true"
+            [placeholder]="('exemple{domain}' | i18n: { domain: '@email.com' })()"
             [formControl]="authForm.controls.email"
             icon="icon-email"
             type="email"
@@ -29,6 +35,9 @@
           <input
             class="w-full"
             appInputPrimary
+            name="password"
+            autocomplete="current-password"
+            [allowPasswordManager]="true"
             placeholder="••••••••"
             [formControl]="authForm.controls.password"
             icon="icon-locker-locked"
@@ -51,7 +60,7 @@
         "
       >
         <ng-template appMarkupReplacerTemplate="linkref" let-content>
-          <a class="text-white underline" routerLink="register">{{ content }}</a>
+          <a class="text-white underline" routerLink="/register">{{ content }}</a>
         </ng-template>
       </p>
     </div>
