@@ -1,4 +1,4 @@
-name: Backend Image Deploy (docker image)
+name: Frontend Image Deploy (docker image)
 
 on:
   workflow_call:
@@ -22,8 +22,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ./matcha-backend
+          context: ./matcha-frontend
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/matcha-backend:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/matcha-backend:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/matcha-frontend:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/matcha-frontend:${{ github.sha }}
