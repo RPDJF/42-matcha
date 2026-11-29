@@ -1,0 +1,94 @@
+name: Deploy Matcha Server
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "matcha-frontend/**"
+      - "matcha-backend/**"
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes
+        id: filter
+        shell: bash
+        run: |
+          BEFORE="${{ github.event.before }}"
+
+          if [[ "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            CHANGED=$(git ls-tree -r --name-only "$GITHUB_SHA")
+          else
+            CHANGED=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          fi
+
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -q '^matcha-frontend/'; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -q '^matcha-backend/'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-image-deploy.yml
+    secrets: inherit
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-image-deploy.yml
+    secrets: inherit
+
+  deploy:
+    needs:
+      - changes
+      - frontend
+      - backend
+
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      (needs.changes.outputs.frontend == 'true' ||
+       needs.changes.outputs.backend == 'true') &&
+      (needs.frontend.result == 'success' ||
+       needs.frontend.result == 'skipped') &&
+      (needs.backend.result == 'success' ||
+       needs.backend.result == 'skipped')
+
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Pull latest images
+        run: |
+          docker compose \
+            -f /deploy/42-matcha.docker-compose.yml \
+            pull
+
+      - name: Restart updated containers
+        run: |
+          docker compose \
+            -f /deploy/42-matcha.docker-compose.yml \
+            up -d
