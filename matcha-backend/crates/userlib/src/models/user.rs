@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 18:51:34 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 22:18:59 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,22 @@ pub struct BasicUser
 
 impl BasicUser
 {
+	#[must_use]
+	pub const fn from_valid_data(
+		uuid: Uuid,
+		email_address: String,
+		password: String,
+		birth_date: u64,
+	) -> Self
+	{
+		Self {
+			uuid,
+			email_address,
+			password,
+			birth_date,
+		}
+	}
+
 	/// Create a new user from `email_address` and password. Generates a UUID for said user.
 	/// # Returns
 	/// A `BasicUser` struct with a newly generated `uuid`, hashed `password` and
@@ -217,5 +233,12 @@ impl BasicUser
 	pub const fn get_uuid(&self) -> &Uuid
 	{
 		&self.uuid
+	}
+
+	/// Returns the user's birth "date" as Unix miliseconds.
+	#[must_use]
+	pub const fn get_birthday(&self) -> u64
+	{
+		self.birth_date
 	}
 }
