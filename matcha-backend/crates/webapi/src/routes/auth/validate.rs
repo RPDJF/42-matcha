@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 01:16:54 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 16:22:06 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 19:50:02 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,8 +24,8 @@ use error_details::ErrorDetails;
 use jsonwebtoken::{EncodingKey, Header, encode};
 use std::time::{SystemTime, UNIX_EPOCH};
 use userlib::{
-	caches::UserCache, creation::user::validate_new_user, errors::GenericUserErrors,
-	models::generic::ApiRespBasicUser,
+	caches::UserCache, creation::validate_new_user, errors::GenericUserErrors,
+	models::ApiRespBasicUser,
 };
 
 /// Creates a JWT to return to the user.
@@ -34,6 +34,9 @@ use userlib::{
 #[allow(clippy::as_conversions)]
 pub fn create_token(user: ApiRespBasicUser) -> Result<Claims<String>, WebApiErrorTypes>
 {
+	//FIXME: Serialize the ApiRespBasicUser as the token data
+	//		Alternatively, extract this in template function that serializes the
+	//		T into the Token
 	let timestamp = SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.unwrap_or_default()

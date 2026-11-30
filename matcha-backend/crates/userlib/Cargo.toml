@@ -16,10 +16,10 @@ tokio = { workspace = true}
 serde = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
-sea-orm = { workspace = true }
 rand = { workspace = true }
 datacache = { path = "../utils/datacache" }
 error-details = { path = "../utils/errordetails" }
+async-trait = { workspace = true }
 
 [lints]
 workspace = true

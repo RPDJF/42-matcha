@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 17:52:32 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 19:47:31 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,10 +15,7 @@ use core::str;
 use crate::{
 	caches::UserCache,
 	errors::{FromUserlibErrors, GenericUserErrors},
-	models::{
-		generic::{ApiReqUser, ApiRespBasicUser},
-		user::BasicUser,
-	},
+	models::{ApiReqUser, ApiRespBasicUser, BasicUser},
 };
 use datacache::Seconds;
 use error_details::ErrorDetails;

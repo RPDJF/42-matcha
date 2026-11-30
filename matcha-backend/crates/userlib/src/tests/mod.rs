@@ -1,4 +1,4 @@
-use crate::models::generic::ApiReqUser;
+use crate::models::ApiReqUser;
 
 use super::*;
 use std::error::Error;
@@ -75,7 +75,7 @@ async fn bad_emails() -> Result<(), String>
 	];
 
 	for email in emails {
-		match creation::user::generate_new_user(
+		match creation::generate_new_user(
 			ApiReqUser {
 				email_address: email.to_owned(),
 				password: correct_pw.to_owned(),
@@ -111,7 +111,7 @@ async fn bad_passwords() -> Result<(), String>
 	for password in passwords {
 		email += "m";
 
-		match creation::user::generate_new_user(
+		match creation::generate_new_user(
 			ApiReqUser {
 				email_address: String::from(&email),
 				password: password.to_owned(),

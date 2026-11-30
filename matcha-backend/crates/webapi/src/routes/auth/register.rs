@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 14:26:54 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 19:49:31 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,8 +22,7 @@ use axum_extra::extract::{
 use rand::distr::{Alphanumeric, SampleString};
 use time::Duration;
 use userlib::{
-	caches::UserCache, creation::user::generate_new_user, errors::GenericUserErrors,
-	models::generic::ApiReqUser,
+	caches::UserCache, creation::generate_new_user, errors::GenericUserErrors, models::ApiReqUser,
 };
 
 /// Registers a new user.

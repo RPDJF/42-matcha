@@ -6,8 +6,10 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:53 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/06/22 00:08:59 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 19:48:33 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-pub mod user;
+mod user;
+
+pub use user::{generate_new_user, validate_new_user};
