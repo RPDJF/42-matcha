@@ -6,9 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 15:30:26 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 17:24:33 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
+
+use core::str;
 
 use crate::{
 	caches::UserCache,
@@ -18,6 +20,8 @@ use crate::{
 use datacache::Seconds;
 use error_details::{ErrorDetails, ValidatorError};
 use rand::RngExt;
+
+static ASCII_ZERO: u8 = 48;
 
 /// Inserts a validated user into the `DataCache` alongside its validation code in
 /// a tuple. The `session_id` is used as the key for the `DataCache`
@@ -32,16 +36,28 @@ fn insert_into_hashmap(
 	session_id: &str,
 ) -> Result<String, ErrorDetails<GenericUserErrors>>
 {
-	let mut str = String::with_capacity(6);
+	let mut vec: [u8; 6] = [0; 6];
 	let mut rng = rand::rng();
-	for _ in 0..6 {
-		str += &rng.random_range(0..10).to_string();
+	let str: String;
+
+	// See the Safety comment below
+	#[allow(clippy::arithmetic_side_effects)]
+	for item in &mut vec {
+		*item = rng.random_range(0..10) + ASCII_ZERO;
 	}
 
+	// Safety:
+	// rng.random_range(0..10) always produces a number between 0 and 9.
+	// nbr + 48 will always yield a number between 48 and 57.
+	unsafe {
+		str = String::from(str::from_utf8_unchecked(&vec));
+	}
+
+	//FIXME: DELETE THIS ONCE WE'RE DONE WITH ARGON2
+	println!("{}", new_user.get_password());
 	let otp_and_user = (str.clone(), new_user);
 
 	// TODO: check pending duplicates
-
 	match datacache.insert(&String::from(session_id), &otp_and_user, &Seconds(5 * 60)) {
 		Ok(()) => Ok(str),
 		Err(val) => Err(ErrorDetails::from_userlib(val)),
