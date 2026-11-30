@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 19:49:31 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 21:04:01 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ use userlib::{
 	caches::UserCache, creation::generate_new_user, errors::GenericUserErrors, models::ApiReqUser,
 };
 
+use crate::globals::WebApiState;
+
 /// Registers a new user.
 /// Returns:
 /// - 202 Accepted with the OTP Code used for validation as a result.
@@ -33,7 +35,7 @@ use userlib::{
 /// - 409 Conflict if the email address already exists.
 /// - 500 Internal Server Error if something goes horribly wrong in the API.
 pub async fn register(
-	State(db): State<UserCache>,
+	State(cache): State<UserCache>,
 	jar: CookieJar,
 	Json(payload): Json<ApiReqUser>,
 ) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
@@ -43,7 +45,7 @@ pub async fn register(
 		|cookie| cookie.value().to_owned(),
 	);
 
-	match generate_new_user(payload, &db, &id) {
+	match generate_new_user(payload, &cache, &id) {
 		Ok(val) => {
 			let cookie = Cookie::build((SESSION_ID, id))
 				.http_only(true)

@@ -12,9 +12,9 @@ tokio = { workspace = true}
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
-sea-orm = { workspace = true }
 uuid = { workspace = true}
 userlib = { path = "../userlib" }
+async-trait = { workspace = true }
 
 [lints]
 workspace = true
