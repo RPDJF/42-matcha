@@ -6,8 +6,9 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 17:33:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/08/25 16:17:28 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 17:44:37 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 pub mod generic;
+pub mod user;

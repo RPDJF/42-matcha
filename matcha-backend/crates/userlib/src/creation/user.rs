@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 17:24:33 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 17:52:32 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,10 +15,13 @@ use core::str;
 use crate::{
 	caches::UserCache,
 	errors::{FromUserlibErrors, GenericUserErrors},
-	models::generic::{ApiReqUser, ApiRespBasicUser, BasicUser},
+	models::{
+		generic::{ApiReqUser, ApiRespBasicUser},
+		user::BasicUser,
+	},
 };
 use datacache::Seconds;
-use error_details::{ErrorDetails, ValidatorError};
+use error_details::ErrorDetails;
 use rand::RngExt;
 
 static ASCII_ZERO: u8 = 48;
@@ -128,7 +131,7 @@ pub fn validate_new_user(
 	match get_user_from_hash(otp, session_id, datacache) {
 		Ok(val) => Ok(ApiRespBasicUser {
 			email_address: val.get_email().clone(),
-			uuid: val.get_uuid().clone(),
+			uuid: val.get_uuid().to_string(),
 		}),
 		Err(e) => Err(e),
 	}
