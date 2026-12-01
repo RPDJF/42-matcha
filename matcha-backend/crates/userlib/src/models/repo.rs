@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 18:20:40 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:39:06 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 20:48:47 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,33 @@ use crate::{
 #[async_trait::async_trait]
 pub trait BasicUserRepo: Send + Sync
 {
+	/// Gets a User by their UUID from the Database.
+	/// # Returns
+	/// - An Option containing the user if it exists, or None if it doesnt.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
 	async fn get_by_id(&self, uuid: &Uuid) -> Result<Option<BasicUser>, GenericUserErrors>;
+
+	/// Gets a User by their E-mail from the Database.
+	/// # Returns
+	/// - An Option containing the user if it exists, or None if it doesnt.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
 	async fn get_by_email(&self, email: &str) -> Result<Option<BasicUser>, GenericUserErrors>;
-	// async fn exists_id(&self, uuid: &Uuid) -> Result<bool, GenericUserErrors>;
-	// async fn exists_mail(&self, email: &str) -> Result<bool, GenericUserErrors>;
+
+	/// Checks if a user exists with that UUID.
+	/// # Returns
+	/// - A 'true' boolean if they exist, or 'false' if they do not.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn exists_id(&self, uuid: &Uuid) -> Result<bool, GenericUserErrors>;
+
+	/// Checks if a user exists with that E-mail.
+	/// # Returns
+	/// - A 'true' boolean if they exist, or 'false' if they do not.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn exists_mail(&self, email: &str) -> Result<bool, GenericUserErrors>;
 	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>;
 	// async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>;
 	// async fn partial_update(&self, user: &PartialUser) -> Result<bool, GenericUserErrors>;
