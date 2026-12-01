@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:20:16 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 23:11:36 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ use crate::globals::WebApiState;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>>
 {
-	let database = Db::new().await?;
+	let database = Db::new(None).await?;
 	let datacache: UserCache = create_cache();
 
 	let api_state = WebApiState {

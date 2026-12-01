@@ -3,7 +3,7 @@ use error_details::ErrorDetails;
 use userlib::{
 	caches::{self, UserCache},
 	creation::{self, generate_new_user, validate_new_user},
-	errors::GenericUserErrors,
+	errors::GenericUserErrors::{self, InternalError},
 	models::{ApiReqUser, repo::BasicUserRepo},
 };
 
@@ -80,7 +80,10 @@ async fn double_email() -> Result<(), String>
 
 	match send_to_userlib(id, email, correct_pw, &cache, &db).await {
 		Ok(_) => return Err(format!("Email {email} was accepted!")),
-		Err(i) => println!("Email {email}: {} all good :)", i.error_code()),
+		Err(i) => match i.error_code() {
+			InternalError => return Err(String::from("Internal error occured!")),
+			_ => println!("Email {email}: {} all good :)", i.error_code()),
+		},
 	}
 	Ok(())
 }
@@ -124,7 +127,10 @@ async fn bad_emails() -> Result<(), String>
 		.await
 		{
 			Ok(_i) => return Err(format!("Email {email} was found to be valid!")),
-			Err(i) => println!("Email {}: {} all good :)", email, i.error_code()),
+			Err(i) => match i.error_code() {
+				InternalError => return Err(String::from("Internal error occured!")),
+				_ => println!("Email {email}: {} all good :)", i.error_code()),
+			},
 		}
 	}
 	Ok(())
@@ -166,7 +172,10 @@ async fn bad_passwords() -> Result<(), String>
 		.await
 		{
 			Ok(_) => return Err(format!("Password {password} was found to be valid!")),
-			Err(i) => println!("Password {password}: {} all good :)", i.error_code()),
+			Err(i) => match i.error_code() {
+				InternalError => return Err(String::from("Internal error occured!")),
+				_ => println!("Password {password}: {} all good :)", i.error_code()),
+			},
 		}
 	}
 	Ok(())

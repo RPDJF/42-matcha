@@ -2,8 +2,6 @@ use sea_orm::{Database, prelude::*};
 
 mod userlib;
 
-static CONNECTION_STR: &str = "";
-
 #[derive(Clone)]
 pub struct Db
 {
@@ -43,13 +41,19 @@ impl Db
 	/// # Errors
 	/// - A `DbErr` containing the error that happened.
 	#[cfg(not(debug_assertions))]
-	pub async fn new() -> Result<Self, DbErr>
+	pub async fn new(path: Option<&str>) -> Result<Self, DbErr>
 	{
-		let conn = Database::connect(CONNECTION_STR).await?;
-		conn.get_schema_registry("database::userlib::*")
-			.sync(&conn)
-			.await?;
-		Ok(Self { db: conn })
+		if let Some(conn_str) = path {
+			let conn = Database::connect(conn_str).await?;
+			conn.get_schema_registry("database::userlib::*")
+				.sync(&conn)
+				.await?;
+			return Ok(Self { db: conn });
+		}
+		Err(DbErr::BackendNotSupported {
+			db: "{empty}",
+			ctx: "Path was None instead of a valid connection string.",
+		})
 	}
 }
 
