@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:33:36 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 22:54:16 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,12 +71,22 @@ fn insert_into_hashmap(
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-pub fn generate_new_user(
+pub async fn generate_new_user(
 	payload: ApiReqUser,
 	datacache: &UserCache,
+	db: &impl BasicUserRepo,
 	session_id: &str,
 ) -> Result<String, ErrorDetails<GenericUserErrors>>
 {
+	if db
+		.get_by_email(&payload.email_address)
+		.await
+		.map_err(ErrorDetails::from_userlib)?
+		.is_some()
+	{
+		return Err(ErrorDetails::from_userlib(GenericUserErrors::AddressInUse));
+	}
+
 	match BasicUser::from_api_user(payload) {
 		Ok(val) => Ok(insert_into_hashmap(val, datacache, session_id)?),
 		Err(error) => match error {

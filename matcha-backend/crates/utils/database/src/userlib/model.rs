@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:44:30 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:13:24 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 01:03:29 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,9 @@ pub struct Model
 
 	pub password: String,
 
+	#[cfg(debug_assertions)]
+	pub birth_date: i64,
+	#[cfg(not(debug_assertions))]
 	pub birth_date: u64,
 }
 
