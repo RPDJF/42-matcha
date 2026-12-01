@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:54:16 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 21:18:25 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,6 @@ fn insert_into_hashmap(
 	}
 
 	//FIXME: DELETE THIS ONCE WE'RE DONE WITH ARGON2
-	println!("{}", new_user.get_password());
 	let otp_and_user = (str.clone(), new_user);
 
 	// TODO: check pending duplicates
@@ -62,6 +61,16 @@ fn insert_into_hashmap(
 		Ok(()) => Ok(str),
 		Err(val) => Err(ErrorDetails::from_userlib(val)),
 	}
+}
+
+async fn check_if_exists(
+	email: &str,
+	db: &impl BasicUserRepo,
+) -> Result<bool, ErrorDetails<GenericUserErrors>>
+{
+	db.exists_mail(email)
+		.await
+		.map_err(ErrorDetails::from_userlib)
 }
 
 /// Validates a user creation requests and inserts it into the `DataCache` for
@@ -78,12 +87,7 @@ pub async fn generate_new_user(
 	session_id: &str,
 ) -> Result<String, ErrorDetails<GenericUserErrors>>
 {
-	if db
-		.get_by_email(&payload.email_address)
-		.await
-		.map_err(ErrorDetails::from_userlib)?
-		.is_some()
-	{
+	if check_if_exists(&payload.email_address, db).await? {
 		return Err(ErrorDetails::from_userlib(GenericUserErrors::AddressInUse));
 	}
 
@@ -114,6 +118,7 @@ fn get_user_from_hash(
 	match datacache.get(&String::from(id)) {
 		Ok(val) => {
 			if otp == val.0 {
+				//TODO: Delete the entry at this point.
 				return Ok(val.1);
 			}
 			Err(ErrorDetails::from_userlib(GenericUserErrors::IncorrectOTP))
@@ -136,6 +141,8 @@ pub async fn validate_new_user(
 	session_id: &str,
 ) -> Result<ApiRespBasicUser, ErrorDetails<GenericUserErrors>>
 {
+	// db.create already checks if there is a collision in the database
+	// and returns an AddressInUse if it already exists.
 	match get_user_from_hash(otp, session_id, datacache) {
 		Ok(val) => {
 			db.create(&val).await.map_err(ErrorDetails::from_userlib)?;
