@@ -21,5 +21,8 @@ datacache = { path = "../utils/datacache" }
 error-details = { path = "../utils/errordetails" }
 async-trait = { workspace = true }
 
+[dev-dependencies]
+database = { path = "../utils/database" }
+
 [lints]
 workspace = true
