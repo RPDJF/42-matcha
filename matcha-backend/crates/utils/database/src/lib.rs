@@ -1,7 +1,6 @@
 use sea_orm::{Database, prelude::*};
 
-#[allow(clippy::empty_enums)]
-pub mod userlib;
+mod userlib;
 
 static CONNECTION_STR: &str = "";
 
@@ -13,25 +12,36 @@ pub struct Db
 
 impl Db
 {
+	/// Creates a new connection to a database.
+	/// Since this is a debug-only function, this creates a sqlite backend.
+	/// # Returns
+	/// - A result containing a `Db` struct, or a `DbErr` otherwise.
+	/// # Errors
+	/// - A `DbErr` containing the error that happened.
 	#[cfg(debug_assertions)]
-	pub async fn new() -> Result<Self, DbErr>
+	pub async fn new(opt_path: Option<&str>) -> Result<Self, DbErr>
 	{
-		static DBPATH: &str = "./matcha.db";
-		if let Ok(val) = std::fs::exists(DBPATH) {
+		let path: &str = opt_path.map_or("./matcha.db", |v| v);
+		if let Ok(val) = std::fs::exists(path) {
 			if val {
-				std::fs::remove_file(DBPATH).unwrap_or_default();
-				println!("{DBPATH} removed.");
+				std::fs::remove_file(path).unwrap_or_default();
+				println!("{path} removed.");
 			} else {
-				println!("{DBPATH} was absent.");
+				println!("{path} was absent.");
 			}
 		}
-		let conn = Database::connect(format!("sqlite://{DBPATH}?mode=rwc")).await?;
+		let conn = Database::connect(format!("sqlite://{path}?mode=rwc")).await?;
 		conn.get_schema_registry("database::userlib::*")
 			.sync(&conn)
 			.await?;
 		Ok(Self { db: conn })
 	}
 
+	/// Creates a new connection to a database.
+	/// # Returns
+	/// - A result containing a `Db` struct, or a `DbErr` otherwise.
+	/// # Errors
+	/// - A `DbErr` containing the error that happened.
 	#[cfg(not(debug_assertions))]
 	pub async fn new() -> Result<Self, DbErr>
 	{

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   macros.rs                                          :+:      :+:    :+:   */
+/*   sqlite_macros.rs                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 01:13:39 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 02:06:47 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 20:55:00 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 // while in production it is not allowed.
 // This is a workaround for the sqlx-sqlite backend which doesn't like u64.
 
+/// Creates `BasicUser` from valid data. In debug mode, casts `birth_date` "as u64".
 #[macro_export]
 #[cfg(debug_assertions)]
 macro_rules! from_model_to_user {
@@ -24,6 +25,7 @@ macro_rules! from_model_to_user {
 	};
 }
 
+/// Creates BasicUser from valid data.
 #[macro_export]
 #[cfg(not(debug_assertions))]
 macro_rules! from_model_to_user {
@@ -32,6 +34,7 @@ macro_rules! from_model_to_user {
 	};
 }
 
+/// Creates an `ActiveModel` from the given data. In debug mode, casts `birth_date` "as u64".
 #[macro_export]
 #[cfg(debug_assertions)]
 macro_rules! create_active_model {
@@ -48,6 +51,7 @@ macro_rules! create_active_model {
 	};
 }
 
+/// Creates an `ActiveModel` from the given data.
 #[macro_export]
 #[cfg(not(debug_assertions))]
 macro_rules! create_active_model {

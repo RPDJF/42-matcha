@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:44:37 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 02:06:51 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/01 20:50:20 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ use userlib::{
 };
 
 use crate::{
-	from_model_to_user,
+	from_model_to_user, seaorm_get_one,
 	userlib::{Entity, Model, model::ActiveModel},
 };
 
@@ -27,28 +27,40 @@ impl BasicUserRepo for Db
 {
 	async fn get_by_id(&self, uuid: &Uuid) -> Result<Option<BasicUser>, GenericUserErrors>
 	{
-		let res = Entity::find_by_id(*uuid)
-			.one(&self.db)
-			.await
-			.map_err(|_e| {
-				println!("{_e}");
-				GenericUserErrors::InternalError
-			})?;
-		Ok(res.map(BasicUser::from))
+		let result = seaorm_get_one!(Entity::find_by_id, *uuid, &self.db, |_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		});
+		Ok(result.map(BasicUser::from))
 	}
+
 	async fn get_by_email(&self, email: &str) -> Result<Option<BasicUser>, GenericUserErrors>
 	{
-		let res = Entity::find_by_email_address(email)
-			.one(&self.db)
-			.await
-			.map_err(|_e| {
-				println!("{_e}");
-				GenericUserErrors::InternalError
-			})?;
-		Ok(res.map(BasicUser::from))
+		let result = seaorm_get_one!(Entity::find_by_email_address, email, &self.db, |_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		});
+		Ok(result.map(BasicUser::from))
 	}
-	// async fn exists_id(&self, uuid: Uuid) -> Result<bool, GenericUserErrors> {}
-	// async fn exists_mail(&self, email: String) -> Result<bool, GenericUserErrors> {}
+
+	async fn exists_id(&self, uuid: &Uuid) -> Result<bool, GenericUserErrors>
+	{
+		let result = seaorm_get_one!(Entity::find_by_id, *uuid, &self.db, |_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		});
+		Ok(result.map(BasicUser::from).is_some())
+	}
+
+	async fn exists_mail(&self, email: &str) -> Result<bool, GenericUserErrors>
+	{
+		let result = seaorm_get_one!(Entity::find_by_email_address, email, &self.db, |_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		});
+		Ok(result.map(BasicUser::from).is_some())
+	}
+
 	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
 	{
 		let user_active_model: ActiveModel;
@@ -80,9 +92,7 @@ impl BasicUserRepo for Db
 	// async fn update(&self, user: BasicUser) -> Result<bool, GenericUserErrors> {}
 	// async fn partial_update(&self, user: PartialUser) -> Result<bool, GenericUserErrors> {}
 	// async fn delete_by_id(&self, uuid: Uuid) -> Result<Option<BasicUser>, GenericUserErrors> {}
-	// async fn delete_by_email(&self, email: String) -> Result<Option<BasicUser>, GenericUserErrors>
-	// {
-	// }
+	// async fn delete_by_email(&self, email: String) -> Result<Option<BasicUser>, GenericUserErrors> {}
 }
 
 impl From<Model> for BasicUser
