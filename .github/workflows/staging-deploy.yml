@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   changes:
-    name: Detect MR Changes
+    name: staging-deploy - Detect MR Changes
     runs-on: ubuntu-latest
     outputs:
       mr_number: ${{ steps.meta.outputs.mr_number }}
@@ -62,7 +62,7 @@ jobs:
           fi
 
   build-frontend:
-    name: Build Local Frontend Image (MR)
+    name: staging-deploy - Build Local Frontend Image (MR)
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
@@ -79,7 +79,7 @@ jobs:
             ./matcha-frontend
 
   build-backend:
-    name: Build Local Backend Image (MR)
+    name: staging-deploy - Build Local Backend Image (MR)
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
@@ -96,7 +96,7 @@ jobs:
             ./matcha-backend
 
   prepare-compose:
-    name: Prepare Staging Compose & Infomaniak DNS
+    name: staging-deploy - Prepare Staging Compose & Infomaniak DNS
     needs:
       - changes
       - build-frontend
@@ -236,7 +236,7 @@ jobs:
           echo "lock_file=${LOCK_FILE}" >> "$GITHUB_OUTPUT"
 
   deploy-staging:
-    name: Deploy Staging Containers
+    name: staging-deploy - Deploy Staging Containers
     needs:
       - changes
       - prepare-compose
