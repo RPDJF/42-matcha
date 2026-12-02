@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker build \
+          DOCKER_BUILDKIT=1 docker build \
             -t "rpdjf/matcha-frontend:mr-${{ needs.changes.outputs.mr_number }}" \
             ./matcha-frontend
 
@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker build \
+          DOCKER_BUILDKIT=1 docker build \
             -t "rpdjf/matcha-backend:mr-${{ needs.changes.outputs.mr_number }}" \
             ./matcha-backend
 
