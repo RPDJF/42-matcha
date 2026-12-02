@@ -121,7 +121,7 @@ jobs:
 
           MR_NUM="${{ needs.changes.outputs.mr_number }}"
           STAGING_HOST="${{ needs.changes.outputs.staging_host }}"
-          BASE_COMPOSE="$HOME/big-nas-x-infra/infra/matcha.docker-compose.yml"
+          BASE_COMPOSE="/deploy/matcha.docker-compose.yml"
           STAGING_DIR="/stagings"
           COMPOSE_FILE="${STAGING_DIR}/matcha.staging-mr-${MR_NUM}.docker-compose.yml"
           PROJECT_NAME="matcha-staging-mr-${MR_NUM}"
