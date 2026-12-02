@@ -101,11 +101,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          TOKEN_FILE="$HOME/.secrets/_shared/.env_infomaniak_dns"
-          if [[ -z "${INFOMANIAK_ACCESS_TOKEN:-}" && -f "$TOKEN_FILE" ]]; then
+          TOKEN_FILE="/run/secrets/infomaniak_dns.env"
+          if [[ -f "$TOKEN_FILE" ]]; then
+            set -a
             # shellcheck disable=SC1090
             source "$TOKEN_FILE"
+            set +a
           fi
+
+          INFOMANIAK_ACCESS_TOKEN="${INFOMANIAK_ACCESS_TOKEN//$'\r'/}"
           : "${INFOMANIAK_ACCESS_TOKEN:?INFOMANIAK_ACCESS_TOKEN missing}"
 
           ZONE="ruinfo.dev"
