@@ -161,3 +161,39 @@ jobs:
           else
             echo "Lock file already absent: $LOCK_FILE"
           fi
+
+  cleanup-github-deployment:
+    name: Remove GitHub Staging Deployment & Environment
+    needs:
+      - init
+      - stop-containers-and-images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deactivate and delete GitHub staging deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: staging-mr-${{ needs.init.outputs.mr_number }}
+        run: |
+          set -euo pipefail
+
+          DEPLOYMENT_IDS=$(gh api "repos/${{ github.repository }}/deployments?environment=${ENV_NAME}" --jq '.[].id')
+
+          if [[ -n "$DEPLOYMENT_IDS" ]]; then
+            for dep_id in $DEPLOYMENT_IDS; do
+              # 1. GitHub exige que le déploiement soit inactive avant de pouvoir le supprimer
+              gh api "repos/${{ github.repository }}/deployments/${dep_id}/statuses" \
+                -f state="inactive" \
+                -f description="Staging MR #${{ needs.init.outputs.mr_number }} cleaned up" >/dev/null
+
+              # 2. Suppression du déploiement
+              gh api -X DELETE "repos/${{ github.repository }}/deployments/${dep_id}" >/dev/null || true
+              echo "Removed deployment id=${dep_id} (${ENV_NAME})"
+            done
+          else
+            echo "No deployments found for ${ENV_NAME}."
+          fi
+
+          # 3. Suppression de l'environnement lui-même (retire l'entrée dans Environments)
+          gh api -X DELETE "repos/${{ github.repository }}/environments/${ENV_NAME}" >/dev/null 2>&1 || true
+          echo "Removed environment ${ENV_NAME}"

@@ -145,8 +145,8 @@ jobs:
             -e "s|image: rpdjf/matcha-frontend\(:[^[:space:]]*\)\?|image: ${FRONTEND_IMAGE}|g" \
             -e "s|container_name: matcha-backend|container_name: matcha-backend-staging-mr-${MR_NUM}|g" \
             -e "s|container_name: matcha-frontend|container_name: matcha-frontend-staging-mr-${MR_NUM}|g" \
-            -e "s|matcha-backend\.rule=Host(\`adopte-ton-dev\.ruinfo\.dev\`)|matcha-backend-mr-${MR_NUM}.rule=Host(\`${STAGING_HOST}\`)|g" \
-            -e "s|matcha-frontend\.rule=Host(\`adopte-ton-dev\.ruinfo\.dev\`)|matcha-frontend-mr-${MR_NUM}.rule=Host(\`${STAGING_HOST}\`)|g" \
+            -e "s|traefik\.http\.routers\.matcha-backend\.|traefik.http.routers.matcha-backend-mr-${MR_NUM}.|g" \
+            -e "s|traefik\.http\.routers\.matcha-frontend\.|traefik.http.routers.matcha-frontend-mr-${MR_NUM}.|g" \
             -e "s|adopte-ton-dev\.ruinfo\.dev|${STAGING_HOST}|g" \
             "$BASE_COMPOSE" > "$COMPOSE_FILE"
 
@@ -297,6 +297,39 @@ jobs:
             -f state="success" \
             -f environment_url="https://${{ needs.changes.outputs.staging_host }}" \
             -f description="Staging MR #${{ needs.changes.outputs.mr_number }} deployed"
+
+      - name: Prepend staging URL to PR description
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ needs.changes.outputs.mr_number }}
+          STAGING_URL: https://${{ needs.changes.outputs.staging_host }}
+        run: |
+          set -euo pipefail
+
+          CURRENT_BODY=$(gh pr view "$PR_NUM" --repo "${{ github.repository }}" --json body -q '.body // ""')
+
+          # Supprime un éventuel ancien bloc de bannière pour éviter les doublons sur synchronize
+          CLEAN_BODY=$(awk '
+            /<!-- staging-banner-start -->/ { skip=1; next }
+            /<!-- staging-banner-end -->/ { skip=0; next }
+            !skip { print }
+          ' <<< "$CURRENT_BODY")
+
+          BANNER=$(cat <<EOF
+          <!-- staging-banner-start -->
+          > 🚀 **Staging is available here:** [${STAGING_URL}](${STAGING_URL})
+          <!-- staging-banner-end -->
+          EOF
+          )
+
+          if [[ -n "$CLEAN_BODY" ]]; then
+            NEW_BODY="${BANNER}"$'\n\n'"${CLEAN_BODY}"
+          else
+            NEW_BODY="${BANNER}"
+          fi
+
+          gh pr edit "$PR_NUM" --repo "${{ github.repository }}" --body "$NEW_BODY"
 
       - name: Mark staging deployment failed
         if: failure() && steps.deployment.outputs.id != ''
