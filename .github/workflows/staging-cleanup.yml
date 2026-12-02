@@ -96,6 +96,8 @@ jobs:
     steps:
       - name: Delete CNAME record for staging MR
         shell: bash
+        env:
+          INFOMANIAK_ACCESS_TOKEN: ${{ secrets.INFOMANIAK_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
 

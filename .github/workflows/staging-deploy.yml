@@ -157,7 +157,7 @@ jobs:
         id: dns
         shell: bash
         env:
-          INFOMANIAK_ACCESS_TOKEN: ${{ env.INFOMANIAK_ACCESS_TOKEN }}
+          INFOMANIAK_ACCESS_TOKEN: ${{ secrets.INFOMANIAK_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
 
