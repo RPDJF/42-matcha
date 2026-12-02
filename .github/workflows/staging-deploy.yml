@@ -284,7 +284,7 @@ jobs:
         run: |
           set -euo pipefail
           docker compose \
-            -p "infra" \
+            -p "${{ needs.prepare-compose.outputs.project_name }}" \
             -f "${{ needs.prepare-compose.outputs.compose_path }}" \
             up -d --no-build --force-recreate --remove-orphans
 
