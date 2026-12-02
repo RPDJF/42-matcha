@@ -92,8 +92,6 @@ jobs:
       - init
       - stop-containers-and-images
     runs-on: [self-hosted, linux, x64, big-nas-x]
-    env:
-      INFOMANIAK_ACCESS_TOKEN: ${{ env.INFOMANIAK_ACCESS_TOKEN }}
 
     steps:
       - name: Delete CNAME record for staging MR
