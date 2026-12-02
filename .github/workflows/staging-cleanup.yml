@@ -35,7 +35,7 @@ jobs:
           echo "lock_file=/stagings/.locks/staging-mr-${MR_NUM}.lock" >> "$GITHUB_OUTPUT"
 
   stop-containers-and-images:
-    name: Stop Containers, Remove Compose & Prune MR Images
+    name: Stop Containers, Remove Compose & Prune Local MR Images
     needs: init
     runs-on: [self-hosted, linux, x64, big-nas-x]
 
@@ -63,7 +63,7 @@ jobs:
               2>/dev/null || true
           fi
 
-      - name: Remove MR-specific Docker images only
+      - name: Remove MR-specific local Docker images only
         shell: bash
         run: |
           set -euo pipefail
@@ -82,6 +82,9 @@ jobs:
               echo "Image not present locally: $img"
             fi
           done
+
+          # Nettoyage uniquement des couches intermédiaires orphelines (<none>) créées par docker build
+          docker image prune -f >/dev/null || true
 
   delete-dns-record:
     name: Delete Infomaniak DNS Record

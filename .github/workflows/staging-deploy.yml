@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   changes:
+    name: Detect MR Changes
     runs-on: ubuntu-latest
     outputs:
       mr_number: ${{ steps.meta.outputs.mr_number }}
@@ -61,25 +62,41 @@ jobs:
           fi
 
   build-frontend:
-    name: Build Frontend Image (MR)
+    name: Build Local Frontend Image (MR)
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
-    uses: ./.github/workflows/frontend-image-deploy.yml
-    with:
-      tag: "mr-${{ needs.changes.outputs.mr_number }}"
-    secrets: inherit
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Frontend Docker image locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build \
+            -t "rpdjf/matcha-frontend:mr-${{ needs.changes.outputs.mr_number }}" \
+            ./matcha-frontend
 
   build-backend:
-    name: Build Backend Image (MR)
+    name: Build Local Backend Image (MR)
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    uses: ./.github/workflows/backend-image-deploy.yml
-    with:
-      tag: "mr-${{ needs.changes.outputs.mr_number }}"
-    secrets: inherit
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend Docker image locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build \
+            -t "rpdjf/matcha-backend:mr-${{ needs.changes.outputs.mr_number }}" \
+            ./matcha-backend
 
   prepare-compose:
-    name: Prepare Staging Compose & DNS Lock
+    name: Prepare Staging Compose & Infomaniak DNS
     needs:
       - changes
       - build-frontend
@@ -239,19 +256,27 @@ jobs:
 
           echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
 
-      - name: Pull staging images
+      - name: Pull unchanged :latest images only
+        shell: bash
         run: |
-          docker compose \
-            -p "${{ needs.prepare-compose.outputs.project_name }}" \
-            -f "${{ needs.prepare-compose.outputs.compose_path }}" \
-            pull
+          set -euo pipefail
+
+          if [[ "${{ needs.changes.outputs.backend }}" != "true" ]]; then
+            docker pull rpdjf/matcha-backend:latest
+          fi
+
+          if [[ "${{ needs.changes.outputs.frontend }}" != "true" ]]; then
+            docker pull rpdjf/matcha-frontend:latest
+          fi
 
       - name: Start or update staging containers
+        shell: bash
         run: |
+          set -euo pipefail
           docker compose \
             -p "${{ needs.prepare-compose.outputs.project_name }}" \
             -f "${{ needs.prepare-compose.outputs.compose_path }}" \
-            up -d --remove-orphans
+            up -d --no-build --force-recreate --remove-orphans
 
       - name: Mark staging deployment successful
         if: success()
