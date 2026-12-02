@@ -19,7 +19,7 @@ permissions:
 jobs:
   changes:
     name: staging-deploy - Detect MR Changes
-    if: github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42'
+    if: github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'RuiPDeje'
     runs-on: ubuntu-latest
     outputs:
       mr_number: ${{ steps.meta.outputs.mr_number }}
@@ -67,7 +67,7 @@ jobs:
     name: staging-deploy - Build Local Frontend Image (MR)
     needs: changes
     if: |
-      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'RuiPDeje') &&
       needs.changes.outputs.frontend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
     steps:
@@ -85,7 +85,7 @@ jobs:
     name: staging-deploy - Build Local Backend Image (MR)
     needs: changes
     if: |
-      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'RuiPDeje') &&
       needs.changes.outputs.backend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
     steps:
@@ -107,7 +107,7 @@ jobs:
       - build-backend
     if: |
       always() &&
-      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'RuiPDeje') &&
       needs.changes.result == 'success' &&
       (needs.build-frontend.result == 'success' || needs.build-frontend.result == 'skipped') &&
       (needs.build-backend.result == 'success' || needs.build-backend.result == 'skipped')
@@ -252,7 +252,7 @@ jobs:
 
     if: |
       always() &&
-      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'RuiPDeje') &&
       needs.changes.result == 'success' &&
       needs.prepare-compose.result == 'success'
 
