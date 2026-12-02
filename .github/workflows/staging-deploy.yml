@@ -307,21 +307,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          CURRENT_BODY=$(gh pr view "$PR_NUM" --repo "${{ github.repository }}" --json body -q '.body // ""')
+          CURRENT_BODY=$(gh api "repos/${{ github.repository }}/pulls/${PR_NUM}" --jq '.body // ""')
 
-          # Supprime un éventuel ancien bloc de bannière pour éviter les doublons sur synchronize
           CLEAN_BODY=$(awk '
             /<!-- staging-banner-start -->/ { skip=1; next }
             /<!-- staging-banner-end -->/ { skip=0; next }
             !skip { print }
-          ' <<< "$CURRENT_BODY")
+          ' <<< "$CURRENT_BODY" | sed '/./,$!d')
 
-          BANNER=$(cat <<EOF
-          <!-- staging-banner-start -->
-          > 🚀 **Staging is available here:** [${STAGING_URL}](${STAGING_URL})
-          <!-- staging-banner-end -->
-          EOF
-          )
+          BANNER=$(printf "<!-- staging-banner-start -->\n> 🚀 **Staging is available here:** [%s](%s)\n<!-- staging-banner-end -->" "$STAGING_URL" "$STAGING_URL")
 
           if [[ -n "$CLEAN_BODY" ]]; then
             NEW_BODY="${BANNER}"$'\n\n'"${CLEAN_BODY}"
@@ -329,7 +323,8 @@ jobs:
             NEW_BODY="${BANNER}"
           fi
 
-          gh pr edit "$PR_NUM" --repo "${{ github.repository }}" --body "$NEW_BODY"
+          gh api -X PATCH "repos/${{ github.repository }}/pulls/${PR_NUM}" \
+            -f body="$NEW_BODY" >/dev/null
 
       - name: Mark staging deployment failed
         if: failure() && steps.deployment.outputs.id != ''
