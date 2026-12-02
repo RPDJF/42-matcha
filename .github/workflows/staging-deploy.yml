@@ -1,0 +1,273 @@
+name: Deploy Matcha Staging
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "matcha-frontend/**"
+      - "matcha-backend/**"
+
+concurrency:
+  group: matcha-staging-mr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mr_number: ${{ steps.meta.outputs.mr_number }}
+      staging_host: ${{ steps.meta.outputs.staging_host }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute MR metadata
+        id: meta
+        shell: bash
+        run: |
+          MR_NUM="${{ github.event.pull_request.number }}"
+          echo "mr_number=${MR_NUM}" >> "$GITHUB_OUTPUT"
+          echo "staging_host=adopte-ton-dev.staging-mr-${MR_NUM}.ruinfo.dev" >> "$GITHUB_OUTPUT"
+
+      - name: Detect changed services in PR
+        id: filter
+        shell: bash
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+
+          CHANGED=$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -q '^matcha-frontend/'; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -q '^matcha-backend/'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-frontend:
+    name: Build Frontend Image (MR)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-image-deploy.yml
+    with:
+      tag: "mr-${{ needs.changes.outputs.mr_number }}"
+    secrets: inherit
+
+  build-backend:
+    name: Build Backend Image (MR)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-image-deploy.yml
+    with:
+      tag: "mr-${{ needs.changes.outputs.mr_number }}"
+    secrets: inherit
+
+  prepare-compose:
+    name: Prepare Staging Compose & DNS Lock
+    needs:
+      - changes
+      - build-frontend
+      - build-backend
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      (needs.build-frontend.result == 'success' || needs.build-frontend.result == 'skipped') &&
+      (needs.build-backend.result == 'success' || needs.build-backend.result == 'skipped')
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+    outputs:
+      compose_path: ${{ steps.compose.outputs.compose_path }}
+      project_name: ${{ steps.compose.outputs.project_name }}
+      lock_file: ${{ steps.lock.outputs.lock_file }}
+
+    steps:
+      - name: Generate staging docker-compose file
+        id: compose
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MR_NUM="${{ needs.changes.outputs.mr_number }}"
+          STAGING_HOST="${{ needs.changes.outputs.staging_host }}"
+          BASE_COMPOSE="$HOME/big-nas-x-infra/infra/matcha.docker-compose.yml"
+          STAGING_DIR="/stagings"
+          COMPOSE_FILE="${STAGING_DIR}/matcha.staging-mr-${MR_NUM}.docker-compose.yml"
+          PROJECT_NAME="matcha-staging-mr-${MR_NUM}"
+
+          if [[ "${{ needs.changes.outputs.backend }}" == "true" ]]; then
+            BACKEND_IMAGE="rpdjf/matcha-backend:mr-${MR_NUM}"
+          else
+            BACKEND_IMAGE="rpdjf/matcha-backend:latest"
+          fi
+
+          if [[ "${{ needs.changes.outputs.frontend }}" == "true" ]]; then
+            FRONTEND_IMAGE="rpdjf/matcha-frontend:mr-${MR_NUM}"
+          else
+            FRONTEND_IMAGE="rpdjf/matcha-frontend:latest"
+          fi
+
+          mkdir -p "$STAGING_DIR"
+
+          sed \
+            -e "s|image: rpdjf/matcha-backend\(:[^[:space:]]*\)\?|image: ${BACKEND_IMAGE}|g" \
+            -e "s|image: rpdjf/matcha-frontend\(:[^[:space:]]*\)\?|image: ${FRONTEND_IMAGE}|g" \
+            -e "s|container_name: matcha-backend|container_name: matcha-backend-staging-mr-${MR_NUM}|g" \
+            -e "s|container_name: matcha-frontend|container_name: matcha-frontend-staging-mr-${MR_NUM}|g" \
+            -e "s|matcha-backend\.rule=Host(\`adopte-ton-dev\.ruinfo\.dev\`)|matcha-backend-mr-${MR_NUM}.rule=Host(\`${STAGING_HOST}\`)|g" \
+            -e "s|matcha-frontend\.rule=Host(\`adopte-ton-dev\.ruinfo\.dev\`)|matcha-frontend-mr-${MR_NUM}.rule=Host(\`${STAGING_HOST}\`)|g" \
+            -e "s|adopte-ton-dev\.ruinfo\.dev|${STAGING_HOST}|g" \
+            "$BASE_COMPOSE" > "$COMPOSE_FILE"
+
+          echo "compose_path=${COMPOSE_FILE}" >> "$GITHUB_OUTPUT"
+          echo "project_name=${PROJECT_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Sync Infomaniak DNS record
+        id: dns
+        shell: bash
+        env:
+          INFOMANIAK_ACCESS_TOKEN: ${{ env.INFOMANIAK_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TOKEN_FILE="$HOME/.secrets/_shared/.env_infomaniak_dns"
+          if [[ -z "${INFOMANIAK_ACCESS_TOKEN:-}" && -f "$TOKEN_FILE" ]]; then
+            # shellcheck disable=SC1090
+            source "$TOKEN_FILE"
+          fi
+          : "${INFOMANIAK_ACCESS_TOKEN:?INFOMANIAK_ACCESS_TOKEN missing}"
+
+          ZONE="ruinfo.dev"
+          FQDN="${{ needs.changes.outputs.staging_host }}"
+          SOURCE="${FQDN%.${ZONE}}"
+          CNAME_TARGET="big-nas-x.ruinfo.dev"
+          TTL=300
+          API="https://api.infomaniak.com/2"
+
+          RECORDS=$(curl -sf \
+            -H "Authorization: Bearer ${INFOMANIAK_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "${API}/zones/${ZONE}/records")
+
+          if jq -e --arg source "$SOURCE" '.data[] | select(.source == $source)' >/dev/null <<< "$RECORDS"; then
+            echo "DNS record ${SOURCE}.${ZONE} already exists — skipping creation."
+          else
+            BODY=$(jq -n \
+              --arg source "$SOURCE" \
+              --arg target "$CNAME_TARGET" \
+              --argjson ttl "$TTL" \
+              '{
+                source: $source,
+                target: $target,
+                ttl: $ttl,
+                type: "CNAME"
+              }')
+
+            curl -sf -X POST \
+              -H "Authorization: Bearer ${INFOMANIAK_ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "$BODY" \
+              "${API}/zones/${ZONE}/records" >/dev/null
+
+            echo "Created CNAME ${SOURCE}.${ZONE} -> ${CNAME_TARGET}"
+          fi
+
+      - name: Write staging domain lock/cache file
+        id: lock
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MR_NUM="${{ needs.changes.outputs.mr_number }}"
+          FQDN="${{ needs.changes.outputs.staging_host }}"
+          LOCK_DIR="/stagings/.locks"
+          LOCK_FILE="${LOCK_DIR}/staging-mr-${MR_NUM}.lock"
+
+          mkdir -p "$LOCK_DIR"
+
+          jq -n \
+            --arg mr "$MR_NUM" \
+            --arg fqdn "$FQDN" \
+            --arg zone "ruinfo.dev" \
+            --arg target "big-nas-x.ruinfo.dev" \
+            --arg sha "${{ github.event.pull_request.head.sha }}" \
+            --arg updated_at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+            '{
+              mr: ($mr | tonumber),
+              fqdn: $fqdn,
+              zone: $zone,
+              target: $target,
+              head_sha: $sha,
+              in_use: true,
+              updated_at: $updated_at
+            }' > "$LOCK_FILE"
+
+          echo "lock_file=${LOCK_FILE}" >> "$GITHUB_OUTPUT"
+
+  deploy-staging:
+    name: Deploy Staging Containers
+    needs:
+      - changes
+      - prepare-compose
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Create GitHub staging deployment
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RESPONSE=$(gh api repos/${{ github.repository }}/deployments \
+            -f ref="${{ github.event.pull_request.head.sha }}" \
+            -f environment="staging-mr-${{ needs.changes.outputs.mr_number }}" \
+            -F auto_merge=false \
+            -F required_contexts[])
+
+          echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
+
+      - name: Pull staging images
+        run: |
+          docker compose \
+            -p "${{ needs.prepare-compose.outputs.project_name }}" \
+            -f "${{ needs.prepare-compose.outputs.compose_path }}" \
+            pull
+
+      - name: Start or update staging containers
+        run: |
+          docker compose \
+            -p "${{ needs.prepare-compose.outputs.project_name }}" \
+            -f "${{ needs.prepare-compose.outputs.compose_path }}" \
+            up -d --remove-orphans
+
+      - name: Mark staging deployment successful
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="success" \
+            -f environment_url="https://${{ needs.changes.outputs.staging_host }}" \
+            -f description="Staging MR #${{ needs.changes.outputs.mr_number }} deployed"
+
+      - name: Mark staging deployment failed
+        if: failure() && steps.deployment.outputs.id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/deployments/${{ steps.deployment.outputs.id }}/statuses \
+            -f state="failure" \
+            -f description="Staging MR #${{ needs.changes.outputs.mr_number }} failed"
