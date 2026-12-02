@@ -19,6 +19,7 @@ permissions:
 jobs:
   changes:
     name: staging-deploy - Detect MR Changes
+    if: github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42'
     runs-on: ubuntu-latest
     outputs:
       mr_number: ${{ steps.meta.outputs.mr_number }}
@@ -65,9 +66,10 @@ jobs:
   build-frontend:
     name: staging-deploy - Build Local Frontend Image (MR)
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: |
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      needs.changes.outputs.frontend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
-
     steps:
       - uses: actions/checkout@v4
 
@@ -82,9 +84,10 @@ jobs:
   build-backend:
     name: staging-deploy - Build Local Backend Image (MR)
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: |
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      needs.changes.outputs.backend == 'true'
     runs-on: [self-hosted, linux, x64, big-nas-x]
-
     steps:
       - uses: actions/checkout@v4
 
@@ -104,6 +107,7 @@ jobs:
       - build-backend
     if: |
       always() &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
       needs.changes.result == 'success' &&
       (needs.build-frontend.result == 'success' || needs.build-frontend.result == 'skipped') &&
       (needs.build-backend.result == 'success' || needs.build-backend.result == 'skipped')
@@ -248,6 +252,7 @@ jobs:
 
     if: |
       always() &&
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
       needs.changes.result == 'success' &&
       needs.prepare-compose.result == 'success'
 
