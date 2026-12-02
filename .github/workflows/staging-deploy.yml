@@ -244,6 +244,12 @@ jobs:
     needs:
       - changes
       - prepare-compose
+
+    if: |
+      always() &&
+      needs.changes.result == 'success' &&
+      needs.prepare-compose.result == 'success'
+
     runs-on: [self-hosted, linux, x64, big-nas-x]
 
     steps:
@@ -278,7 +284,7 @@ jobs:
         run: |
           set -euo pipefail
           docker compose \
-            -p "${{ needs.prepare-compose.outputs.project_name }}" \
+            -p "infra" \
             -f "${{ needs.prepare-compose.outputs.compose_path }}" \
             up -d --no-build --force-recreate --remove-orphans
 
