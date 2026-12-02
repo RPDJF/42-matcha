@@ -1,0 +1,199 @@
+name: Cleanup Matcha Staging
+
+on:
+  pull_request:
+    types: [closed]
+
+concurrency:
+  group: matcha-staging-mr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  init:
+    name: Resolve Staging Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      mr_number: ${{ steps.meta.outputs.mr_number }}
+      staging_host: ${{ steps.meta.outputs.staging_host }}
+      compose_path: ${{ steps.meta.outputs.compose_path }}
+      project_name: ${{ steps.meta.outputs.project_name }}
+      lock_file: ${{ steps.meta.outputs.lock_file }}
+
+    steps:
+      - id: meta
+        shell: bash
+        run: |
+          MR_NUM="${{ github.event.pull_request.number }}"
+          echo "mr_number=${MR_NUM}" >> "$GITHUB_OUTPUT"
+          echo "staging_host=adopte-ton-dev.staging-mr-${MR_NUM}.ruinfo.dev" >> "$GITHUB_OUTPUT"
+          echo "compose_path=/stagings/matcha.staging-mr-${MR_NUM}.docker-compose.yml" >> "$GITHUB_OUTPUT"
+          echo "project_name=matcha-staging-mr-${MR_NUM}" >> "$GITHUB_OUTPUT"
+          echo "lock_file=/stagings/.locks/staging-mr-${MR_NUM}.lock" >> "$GITHUB_OUTPUT"
+
+  stop-containers-and-images:
+    name: Stop Containers, Remove Compose & Prune Local MR Images
+    needs: init
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Stop containers and remove compose file
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          COMPOSE_FILE="${{ needs.init.outputs.compose_path }}"
+          PROJECT_NAME="${{ needs.init.outputs.project_name }}"
+
+          if [[ -f "$COMPOSE_FILE" ]]; then
+            docker compose \
+              -p "$PROJECT_NAME" \
+              -f "$COMPOSE_FILE" \
+              down --remove-orphans --volumes || true
+
+            rm -f "$COMPOSE_FILE"
+            echo "Removed compose file: $COMPOSE_FILE"
+          else
+            docker rm -f \
+              "matcha-backend-staging-mr-${{ needs.init.outputs.mr_number }}" \
+              "matcha-frontend-staging-mr-${{ needs.init.outputs.mr_number }}" \
+              2>/dev/null || true
+          fi
+
+      - name: Remove MR-specific local Docker images only
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MR_TAG="mr-${{ needs.init.outputs.mr_number }}"
+          TARGET_IMAGES=(
+            "rpdjf/matcha-backend:${MR_TAG}"
+            "rpdjf/matcha-frontend:${MR_TAG}"
+          )
+
+          for img in "${TARGET_IMAGES[@]}"; do
+            if docker image inspect "$img" >/dev/null 2>&1; then
+              docker rmi -f "$img"
+              echo "Removed local image: $img"
+            else
+              echo "Image not present locally: $img"
+            fi
+          done
+
+          # Nettoyage uniquement des couches intermédiaires orphelines (<none>) créées par docker build
+          docker image prune -f >/dev/null || true
+
+  delete-dns-record:
+    name: Delete Infomaniak DNS Record
+    needs:
+      - init
+      - stop-containers-and-images
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Delete CNAME record for staging MR
+        shell: bash
+        env:
+          INFOMANIAK_ACCESS_TOKEN: ${{ secrets.INFOMANIAK_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TOKEN_FILE="/run/secrets/infomaniak_dns.env"
+          if [[ -f "$TOKEN_FILE" ]]; then
+            set -a
+            # shellcheck disable=SC1090
+            source "$TOKEN_FILE"
+            set +a
+          fi
+
+          INFOMANIAK_ACCESS_TOKEN="${INFOMANIAK_ACCESS_TOKEN//$'\r'/}"
+          : "${INFOMANIAK_ACCESS_TOKEN:?INFOMANIAK_ACCESS_TOKEN missing}"
+
+          ZONE="ruinfo.dev"
+          FQDN="${{ needs.init.outputs.staging_host }}"
+          SOURCE="${FQDN%.${ZONE}}"
+          API="https://api.infomaniak.com/2"
+
+          RECORDS=$(curl -sf \
+            -H "Authorization: Bearer ${INFOMANIAK_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "${API}/zones/${ZONE}/records")
+
+          RECORD_IDS=$(jq -r \
+            --arg source "$SOURCE" \
+            '.data[] | select(.source == $source and .type == "CNAME") | .id' \
+            <<< "$RECORDS")
+
+          if [[ -z "$RECORD_IDS" ]]; then
+            echo "No CNAME record found for ${SOURCE}.${ZONE} — nothing to delete."
+            exit 0
+          fi
+
+          while IFS= read -r rec_id; do
+            [[ -z "$rec_id" ]] && continue
+            curl -sf -X DELETE \
+              -H "Authorization: Bearer ${INFOMANIAK_ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              "${API}/zones/${ZONE}/records/${rec_id}" >/dev/null
+            echo "Deleted DNS record id=${rec_id} (${SOURCE}.${ZONE})"
+          done <<< "$RECORD_IDS"
+
+  remove-lock-file:
+    name: Remove Staging Lock File After DNS Cleanup
+    needs:
+      - init
+      - delete-dns-record
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+
+    steps:
+      - name: Delete lock file
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          LOCK_FILE="${{ needs.init.outputs.lock_file }}"
+          if [[ -f "$LOCK_FILE" ]]; then
+            rm -f "$LOCK_FILE"
+            echo "Removed lock file: $LOCK_FILE"
+          else
+            echo "Lock file already absent: $LOCK_FILE"
+          fi
+
+  cleanup-github-deployment:
+    name: Remove GitHub Staging Deployment & Environment
+    needs:
+      - init
+      - stop-containers-and-images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deactivate and delete GitHub staging deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: staging-mr-${{ needs.init.outputs.mr_number }}
+        run: |
+          set -euo pipefail
+
+          DEPLOYMENT_IDS=$(gh api "repos/${{ github.repository }}/deployments?environment=${ENV_NAME}" --jq '.[].id')
+
+          if [[ -n "$DEPLOYMENT_IDS" ]]; then
+            for dep_id in $DEPLOYMENT_IDS; do
+              # 1. GitHub exige que le déploiement soit inactive avant de pouvoir le supprimer
+              gh api "repos/${{ github.repository }}/deployments/${dep_id}/statuses" \
+                -f state="inactive" \
+                -f description="Staging MR #${{ needs.init.outputs.mr_number }} cleaned up" >/dev/null
+
+              # 2. Suppression du déploiement
+              gh api -X DELETE "repos/${{ github.repository }}/deployments/${dep_id}" >/dev/null || true
+              echo "Removed deployment id=${dep_id} (${ENV_NAME})"
+            done
+          else
+            echo "No deployments found for ${ENV_NAME}."
+          fi
+
+          # 3. Suppression de l'environnement lui-même (retire l'entrée dans Environments)
+          gh api -X DELETE "repos/${{ github.repository }}/environments/${ENV_NAME}" >/dev/null 2>&1 || true
+          echo "Removed environment ${ENV_NAME}"

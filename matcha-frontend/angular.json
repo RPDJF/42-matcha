@@ -54,7 +54,7 @@
         },
         "serve": {
           "options": {
-            "allowedHosts": ["adopte-ton-dev.ruinfo.dev"]
+            "allowedHosts": ["adopte-ton-dev.ruinfo.dev", ".ruinfo.dev"]
           },
           "builder": "@angular/build:dev-server",
           "configurations": {
