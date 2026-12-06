@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:44:37 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 20:50:20 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/06 19:09:17 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@ use crate::{Db, create_active_model};
 use sea_orm::{ActiveValue::Set, DatabaseBackend, entity::prelude::*};
 use userlib::{
 	errors::GenericUserErrors,
-	models::{BasicUser, repo::BasicUserRepo},
+	models::{BasicUser, PartialUser, repo::BasicUserRepo},
 };
 
 use crate::{
@@ -61,6 +61,8 @@ impl BasicUserRepo for Db
 		Ok(result.map(BasicUser::from).is_some())
 	}
 
+	//TODO:	Eventually, when we're done testing with SQLite, switch to
+	//Result<BasicUser, GenericUserErrors>
 	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
 	{
 		let user_active_model: ActiveModel;
@@ -89,10 +91,22 @@ impl BasicUserRepo for Db
 		}
 		Ok(())
 	}
-	// async fn update(&self, user: BasicUser) -> Result<bool, GenericUserErrors> {}
-	// async fn partial_update(&self, user: PartialUser) -> Result<bool, GenericUserErrors> {}
-	// async fn delete_by_id(&self, uuid: Uuid) -> Result<Option<BasicUser>, GenericUserErrors> {}
-	// async fn delete_by_email(&self, email: String) -> Result<Option<BasicUser>, GenericUserErrors> {}
+	async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
+	{
+		todo!();
+	}
+	async fn partial_update(&self, user: &PartialUser) -> Result<(), GenericUserErrors>
+	{
+		todo!();
+	}
+	async fn delete_by_id(&self, uuid: &Uuid) -> Result<(), GenericUserErrors>
+	{
+		todo!();
+	}
+	async fn delete_by_email(&self, email: &str) -> Result<(), GenericUserErrors>
+	{
+		todo!();
+	}
 }
 
 impl From<Model> for BasicUser
