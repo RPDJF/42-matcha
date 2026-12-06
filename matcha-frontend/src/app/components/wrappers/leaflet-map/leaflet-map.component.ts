@@ -130,7 +130,6 @@ export class LeafletMapComponent implements OnInit {
       showPopup: false,
       autoClose: true,
       retainZoomLevel: false,
-      marker: {},
     });
 
     this.map.addControl(searchControl);
