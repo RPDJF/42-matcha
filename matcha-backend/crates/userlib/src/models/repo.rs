@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 18:20:40 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 20:48:47 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/06 19:04:04 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,9 +48,39 @@ pub trait BasicUserRepo: Send + Sync
 	/// # Errors
 	/// - A `GenericUserErrors` enum defining what went wrong.
 	async fn exists_mail(&self, email: &str) -> Result<bool, GenericUserErrors>;
+
+	/// Creates a new user.
+	/// # Returns
+	/// - Nothing on success.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
 	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>;
-	// async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>;
-	// async fn partial_update(&self, user: &PartialUser) -> Result<bool, GenericUserErrors>;
-	// async fn delete_by_id(&self, uuid: &Uuid) -> Result<Option<BasicUser>, GenericUserErrors>;
-	// async fn delete_by_email(&self, email: &str) -> Result<Option<BasicUser>, GenericUserErrors>;
+
+	/// Performs a complete update on a user.
+	/// # Returns
+	/// - Nothing on success.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>;
+
+	/// Performs a partial update on a user.
+	/// # Returns
+	/// - Nothing on success.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn partial_update(&self, user: &PartialUser) -> Result<(), GenericUserErrors>;
+
+	/// PERMANENTLY deletes a user, using its `uuid` as identifier.
+	/// # Returns
+	/// - Nothing on success.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn delete_by_id(&self, uuid: &Uuid) -> Result<(), GenericUserErrors>;
+
+	/// PERMANENTLY deletes a user, using its `email` as identifier.
+	/// # Returns
+	/// - Nothing on success.
+	/// # Errors
+	/// - A `GenericUserErrors` enum defining what went wrong.
+	async fn delete_by_email(&self, email: &str) -> Result<(), GenericUserErrors>;
 }
