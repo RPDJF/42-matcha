@@ -18,6 +18,17 @@ export interface MapCoordinates {
   lng: number;
 }
 
+class LeafIcon extends L.Icon {
+  static defaultOptions = {
+    shadowUrl: 'leaf-shadow.png',
+    iconSize: [38, 95],
+    shadowSize: [50, 64],
+    iconAnchor: [22, 94],
+    shadowAnchor: [4, 62],
+    popupAnchor: [-3, -76],
+  };
+}
+
 @Component({
   selector: 'app-leaflet-map',
   standalone: true,
@@ -39,7 +50,14 @@ export class LeafletMapComponent implements OnInit {
 
   readonly #marker = computed(() => {
     const loc = this.pointLocation();
-    return L.marker([loc.lat, loc.lng]);
+    return L.marker([loc.lat, loc.lng], {
+      icon: new LeafIcon({
+        iconUrl: 'assets/images/leaflet-icons/marker-icon.png',
+        shadowUrl: 'assets/images/leaflet-icons/marker-shadow.png',
+        iconAnchor: [12.5, 41],
+        shadowAnchor: [12.5, 41],
+      }),
+    });
   });
 
   readonly #markerPerimeterRadius = computed(() => {
@@ -105,13 +123,14 @@ export class LeafletMapComponent implements OnInit {
     this.#markerPerimeterRadius()?.addTo(this.map);
 
     const geoProvider = new OpenStreetMapProvider();
-    const searchControl = new (GeoSearchControl as any)({
+    const searchControl = new GeoSearchControl({
       provider: geoProvider,
       style: 'bar',
       showMarker: true,
       showPopup: false,
       autoClose: true,
       retainZoomLevel: false,
+      marker: {},
     });
 
     this.map.addControl(searchControl);
