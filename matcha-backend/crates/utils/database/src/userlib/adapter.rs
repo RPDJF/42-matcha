@@ -6,11 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:44:37 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/06 19:09:17 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/07 20:04:12 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::{Db, create_active_model};
+use crate::Db;
 use sea_orm::{ActiveValue::Set, DatabaseBackend, entity::prelude::*};
 use userlib::{
 	errors::GenericUserErrors,
@@ -18,7 +18,7 @@ use userlib::{
 };
 
 use crate::{
-	from_model_to_user, seaorm_get_one,
+	seaorm_get_one,
 	userlib::{Entity, Model, model::ActiveModel},
 };
 
@@ -65,15 +65,12 @@ impl BasicUserRepo for Db
 	//Result<BasicUser, GenericUserErrors>
 	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
 	{
-		let user_active_model: ActiveModel;
-
-		create_active_model!(
-			user_active_model,
-			user.get_uuid().to_owned(),
-			user.get_email().clone(),
-			user.get_password().clone(),
-			user.get_birthday()
-		);
+		let user_active_model = ActiveModel {
+			uuid: Set(user.get_uuid().to_owned()),
+			email_address: Set(user.get_email().clone()),
+			password: Set(user.get_password().clone()),
+			birth_date: Set(user.get_birthday()),
+		};
 
 		match self.db.get_database_backend() {
 			DatabaseBackend::Sqlite => {
@@ -93,19 +90,19 @@ impl BasicUserRepo for Db
 	}
 	async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
 	{
-		todo!();
+		Ok(())
 	}
 	async fn partial_update(&self, user: &PartialUser) -> Result<(), GenericUserErrors>
 	{
-		todo!();
+		Ok(())
 	}
 	async fn delete_by_id(&self, uuid: &Uuid) -> Result<(), GenericUserErrors>
 	{
-		todo!();
+		Ok(())
 	}
 	async fn delete_by_email(&self, email: &str) -> Result<(), GenericUserErrors>
 	{
-		todo!();
+		Ok(())
 	}
 }
 
@@ -113,11 +110,11 @@ impl From<Model> for BasicUser
 {
 	fn from(value: Model) -> Self
 	{
-		from_model_to_user!(
+		Self::from_valid_data(
 			value.uuid,
 			value.email_address,
 			value.password,
-			value.birth_date
+			value.birth_date,
 		)
 	}
 }
