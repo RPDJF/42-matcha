@@ -1,66 +1,14 @@
 use database::{Db, EnvVars};
-use error_details::ErrorDetails;
 use userlib::{
-	caches::{self, UserCache},
-	creation::{self, generate_new_user, validate_new_user},
-	errors::GenericUserErrors::{self, InternalError},
-	models::{ApiReqUser, repo::BasicUserRepo},
+	caches::{self},
+	creation::{self, validate_new_user},
+	errors::GenericUserErrors::InternalError,
+	models::ApiReqUser,
 };
 
-use std::error::Error;
+mod common;
 
-async fn send_to_userlib(
-	session_id: &str,
-	email: &str,
-	password: &str,
-	datacache: &UserCache,
-	db: &impl BasicUserRepo,
-) -> Result<String, ErrorDetails<GenericUserErrors>>
-{
-	let i = ApiReqUser {
-		email_address: String::from(email),
-		password: String::from(password),
-		birth_date: 12,
-	};
-	generate_new_user(i, datacache, db, session_id).await
-}
-
-#[tokio::test]
-async fn successful_user_creation() -> Result<(), Box<dyn Error>>
-{
-	let cache = caches::UserCache::new();
-	let env = EnvVars::new()?;
-	let str = format!(
-		"mysql://{}:{}@{}:{}",
-		env.db_user_name(),
-		env.db_password(),
-		env.db_address(),
-		env.db_port_number(),
-	);
-	let db = Db::test(&str, env.db_database_name())
-		.await
-		.map_err(|e| format!("Error with DB: {e}"))?;
-
-	let id = "genuinely_what_is_a_token";
-
-	let correct_pw = "Str0ngPassword!";
-	let email = "jax@matcha.com";
-
-	let otp = send_to_userlib(id, email, correct_pw, &cache, &db)
-		.await
-		.map_err(|e| format!("Cache insertion failed: {}", e.error_code()))?;
-
-	let user = validate_new_user(&otp, &cache, &db, id)
-		.await
-		.map_err(|e| format!("Cache retrieval failed: {}", e.error_code()))?;
-
-	println!(
-		"Success! Email: {}, UUID: {}",
-		user.email_address, user.uuid
-	);
-	db.close().await?;
-	Ok(())
-}
+use common::send_to_userlib;
 
 #[tokio::test]
 async fn double_email() -> Result<(), String>

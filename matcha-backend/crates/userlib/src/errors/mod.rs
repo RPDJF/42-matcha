@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 16:19:57 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 15:30:34 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/08 20:49:33 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@ use datacache::errors::DatacacheError;
 use error_details::{ErrorDetails, ValidatorError};
 use serde::Serialize;
 use thiserror::Error;
+
+use crate::errors::GenericUserErrors::UUIDInvalid;
 
 /// Contains every possible error that can happen during Generic User handling.
 /// Derives from thiserror in order to have pre-formatted messages and avoid
@@ -55,6 +57,8 @@ pub enum GenericUserErrors
 	TooManyAttempts,
 	#[error("Internal Server Error.")]
 	InternalError,
+	#[error("Invalid UUID.")]
+	UUIDInvalid,
 }
 
 pub type UserLibErrors = ErrorDetails<GenericUserErrors>;
@@ -96,6 +100,17 @@ impl FromUserlibErrors<DatacacheError> for ErrorDetails<GenericUserErrors>
 			DatacacheError::EntryExists => GenericUserErrors::AccountExists,
 			DatacacheError::TooManyEntries => GenericUserErrors::TooManyAttempts,
 		};
+		Self::new(code.clone(), Some(format!("{code}")), None)
+	}
+}
+
+impl FromUserlibErrors<uuid::Error> for ErrorDetails<GenericUserErrors>
+{
+	/// Constructs an `ErrorDetails` from an array of errors coming from a
+	/// Validator.
+	fn from_userlib(_err: uuid::Error) -> Self
+	{
+		let code = UUIDInvalid;
 		Self::new(code.clone(), Some(format!("{code}")), None)
 	}
 }
