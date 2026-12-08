@@ -6,8 +6,9 @@ edition.workspace = true
 [dependencies]
 sea-orm = { version = "2.0.2", features = ["runtime-tokio-rustls", "sqlx-mysql", "with-json", "with-uuid", "entity-registry", "schema-sync"] }
 async-trait = { workspace = true }
-uuid = { workspace = true}
-anyhow = { workspace = true}
+uuid = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true }
 userlib = { path = "../../userlib" }
 
 [lints]
