@@ -6,12 +6,12 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:44:37 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/07 20:04:12 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/08 19:59:02 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use crate::Db;
-use sea_orm::{ActiveValue::Set, DatabaseBackend, entity::prelude::*};
+use sea_orm::{ActiveValue::Set, entity::prelude::*};
 use userlib::{
 	errors::GenericUserErrors,
 	models::{BasicUser, PartialUser, repo::BasicUserRepo},
@@ -61,9 +61,7 @@ impl BasicUserRepo for Db
 		Ok(result.map(BasicUser::from).is_some())
 	}
 
-	//TODO:	Eventually, when we're done testing with SQLite, switch to
-	//Result<BasicUser, GenericUserErrors>
-	async fn create(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
+	async fn create(&self, user: &BasicUser) -> Result<BasicUser, GenericUserErrors>
 	{
 		let user_active_model = ActiveModel {
 			uuid: Set(user.get_uuid().to_owned()),
@@ -72,37 +70,75 @@ impl BasicUserRepo for Db
 			birth_date: Set(user.get_birthday()),
 		};
 
-		match self.db.get_database_backend() {
-			DatabaseBackend::Sqlite => {
-				let _tx = Entity::insert(user_active_model)
-					.exec(&self.db)
-					.await
-					.map_err(|_e| GenericUserErrors::InternalError)?;
-			}
-			_ => {
-				let _ret = user_active_model.insert(&self.db).await.map_err(|_e| {
-					println!("{_e}");
-					GenericUserErrors::InternalError
-				})?;
-			}
+		let ret = user_active_model.insert(&self.db).await.map_err(|_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		})?;
+		Ok(BasicUser::from(ret))
+	}
+
+	async fn update(&self, user: &BasicUser) -> Result<BasicUser, GenericUserErrors>
+	{
+		let user_active_model = ActiveModel {
+			uuid: Set(user.get_uuid().to_owned()),
+			email_address: Set(user.get_email().clone()),
+			password: Set(user.get_password().clone()),
+			birth_date: Set(user.get_birthday()),
+		};
+
+		let ret = user_active_model.update(&self.db).await.map_err(|_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		})?;
+		Ok(BasicUser::from(ret))
+	}
+
+	async fn partial_update(&self, user: PartialUser) -> Result<BasicUser, GenericUserErrors>
+	{
+		let mut am = ActiveModel {
+			uuid: Set(user.uuid),
+			..Default::default()
+		};
+
+		if let Some(v) = user.email_address {
+			am.email_address = Set(v);
 		}
-		Ok(())
+		if let Some(v) = user.password {
+			am.password = Set(v);
+		}
+		if let Some(v) = user.birth_date {
+			am.birth_date = Set(v);
+		}
+
+		let ret = am.update(&self.db).await.map_err(|_e| {
+			println!("{_e}");
+			GenericUserErrors::InternalError
+		})?;
+		Ok(BasicUser::from(ret))
 	}
-	async fn update(&self, user: &BasicUser) -> Result<(), GenericUserErrors>
+
+	async fn delete_by_id(&self, uuid: &Uuid) -> Result<u64, GenericUserErrors>
 	{
-		Ok(())
+		Ok(Entity::delete_by_id(uuid.to_owned())
+			.exec(&self.db)
+			.await
+			.map_err(|_e| {
+				println!("{_e}");
+				GenericUserErrors::InternalError
+			})?
+			.rows_affected)
 	}
-	async fn partial_update(&self, user: &PartialUser) -> Result<(), GenericUserErrors>
+
+	async fn delete_by_email(&self, email: &str) -> Result<u64, GenericUserErrors>
 	{
-		Ok(())
-	}
-	async fn delete_by_id(&self, uuid: &Uuid) -> Result<(), GenericUserErrors>
-	{
-		Ok(())
-	}
-	async fn delete_by_email(&self, email: &str) -> Result<(), GenericUserErrors>
-	{
-		Ok(())
+		Ok(Entity::delete_by_email_address(email)
+			.exec(&self.db)
+			.await
+			.map_err(|_e| {
+				println!("{_e}");
+				GenericUserErrors::InternalError
+			})?
+			.rows_affected)
 	}
 }
 
