@@ -21,8 +21,6 @@ FROM alpine:latest AS runtime
 
 WORKDIR /app
 
-RUN tree
-
 COPY --from=backend-builder /app/backend/target/release/matcha-webapi ./matcha-webapi
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 

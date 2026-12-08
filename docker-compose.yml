@@ -1,9 +1,25 @@
+networks:
+  matcha:
+    name: "matcha"
+    driver: bridge
+
 services:
+  matcha-database:
+    container_name: matcha-database
+    build: ./matcha-db
+    env_file: .env
+    restart: unless-stopped
+    networks:
+      - matcha
+
   matcha-backend:
     build: ./matcha-backend
     container_name: matcha-backend
     environment:
       - TZ=Europe/Zurich
+    env_file: .env
+    networks:
+      - matcha
     restart: always
 
     labels:
@@ -54,7 +70,7 @@ services:
 
     depends_on:
       - traefik-cert-gen
-    
+
     command:
       - --log.level=INFO
       - --accesslog=true
@@ -84,6 +100,8 @@ services:
       - certs:/certs:ro
 
     restart: always
+    networks:
+      - matcha
 
 volumes:
   certs:
