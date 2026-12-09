@@ -1,4 +1,4 @@
-# MariaDB
+# MariaDB Alpine
 
 FROM alpine:latest
 
