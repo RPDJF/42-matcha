@@ -19,7 +19,9 @@ jobs:
     outputs:
       mr_number: ${{ steps.meta.outputs.mr_number }}
       staging_host: ${{ steps.meta.outputs.staging_host }}
+      staging_db_container: ${{ steps.meta.outputs.staging_db_container }}
       compose_path: ${{ steps.meta.outputs.compose_path }}
+      env_path: ${{ steps.meta.outputs.env_path }}
       project_name: ${{ steps.meta.outputs.project_name }}
       lock_file: ${{ steps.meta.outputs.lock_file }}
 
@@ -30,7 +32,9 @@ jobs:
           MR_NUM="${{ github.event.pull_request.number }}"
           echo "mr_number=${MR_NUM}" >> "$GITHUB_OUTPUT"
           echo "staging_host=adopte-ton-dev.staging-mr-${MR_NUM}.ruinfo.dev" >> "$GITHUB_OUTPUT"
+          echo "staging_db_container=matcha-db-staging-mr-${MR_NUM}" >> "$GITHUB_OUTPUT"
           echo "compose_path=/stagings/matcha.staging-mr-${MR_NUM}.docker-compose.yml" >> "$GITHUB_OUTPUT"
+          echo "env_path=/stagings/.env.mr-${MR_NUM}" >> "$GITHUB_OUTPUT"
           echo "project_name=matcha-staging-mr-${MR_NUM}" >> "$GITHUB_OUTPUT"
           echo "lock_file=/stagings/.locks/staging-mr-${MR_NUM}.lock" >> "$GITHUB_OUTPUT"
 
@@ -40,12 +44,13 @@ jobs:
     runs-on: [self-hosted, linux, x64, big-nas-x]
 
     steps:
-      - name: Stop containers and remove compose file
+      - name: Stop containers and remove compose and env files
         shell: bash
         run: |
           set -euo pipefail
 
           COMPOSE_FILE="${{ needs.init.outputs.compose_path }}"
+          ENV_FILE="${{ needs.init.outputs.env_path }}"
           PROJECT_NAME="${{ needs.init.outputs.project_name }}"
 
           if [[ -f "$COMPOSE_FILE" ]]; then
@@ -60,9 +65,12 @@ jobs:
             docker rm -f \
               "matcha-backend-staging-mr-${{ needs.init.outputs.mr_number }}" \
               "matcha-frontend-staging-mr-${{ needs.init.outputs.mr_number }}" \
-              "matcha-db-staging-mr-${{ needs.init.outputs.mr_number }}" \
+              "${{ needs.init.outputs.staging_db_container }}" \
               2>/dev/null || true
           fi
+
+          rm -f "$ENV_FILE"
+          echo "Removed env file: $ENV_FILE"
 
       - name: Remove MR-specific local Docker images only
         shell: bash

@@ -113,6 +113,34 @@ jobs:
 
           echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
 
+      - name: Sync MariaDB secrets to /deploy/.env
+        shell: bash
+        env:
+          MARIADB_ADDRESS_NAME: ${{ secrets.MARIADB_ADDRESS_NAME }}
+          MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}
+          MARIADB_PASSWORD: ${{ secrets.MARIADB_PASSWORD }}
+          MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
+          MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
+          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          ENV_FILE="/deploy/.env"
+          touch "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
+
+          KEYS="MARIADB_ADDRESS_NAME MARIADB_DATABASE_NAME MARIADB_PASSWORD MARIADB_PORT_NUMBER MARIADB_USER_NAME MARIADB_USER_PASSWORD"
+
+          for key in $KEYS; do
+            val="${!key:-}"
+            # Strip existing entry if present, then append safely quoted
+            grep -v "^${key}=" "$ENV_FILE" > "${ENV_FILE}.tmp" || true
+            printf '%s=%q\n' "$key" "$val" >> "${ENV_FILE}.tmp"
+            mv "${ENV_FILE}.tmp" "$ENV_FILE"
+          done
+
+          chmod 600 "$ENV_FILE"
+
       - name: Pull latest images
         run: |
           docker compose \
@@ -125,7 +153,7 @@ jobs:
           docker compose \
             -p infra \
             -f /deploy/matcha.docker-compose.yml \
-            up -d
+            up -d --force-recreate
 
       - name: Mark deployment successful
         if: success()
