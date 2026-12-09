@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 16:19:57 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/08 20:49:33 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/09 18:38:46 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,8 +14,6 @@ use datacache::errors::DatacacheError;
 use error_details::{ErrorDetails, ValidatorError};
 use serde::Serialize;
 use thiserror::Error;
-
-use crate::errors::GenericUserErrors::UUIDInvalid;
 
 /// Contains every possible error that can happen during Generic User handling.
 /// Derives from thiserror in order to have pre-formatted messages and avoid
@@ -110,7 +108,7 @@ impl FromUserlibErrors<uuid::Error> for ErrorDetails<GenericUserErrors>
 	/// Validator.
 	fn from_userlib(_err: uuid::Error) -> Self
 	{
-		let code = UUIDInvalid;
+		let code = GenericUserErrors::UUIDInvalid;
 		Self::new(code.clone(), Some(format!("{code}")), None)
 	}
 }
