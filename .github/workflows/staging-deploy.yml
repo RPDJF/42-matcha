@@ -6,6 +6,7 @@ on:
     paths:
       - "matcha-frontend/**"
       - "matcha-backend/**"
+      - "matcha-db/**"
 
 concurrency:
   group: matcha-staging-mr-${{ github.event.pull_request.number }}
@@ -26,6 +27,7 @@ jobs:
       staging_host: ${{ steps.meta.outputs.staging_host }}
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
+      db: ${{ steps.filter.outputs.db }}
 
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +63,12 @@ jobs:
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -q '^matcha-db/'; then
+            echo "db=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "db=false" >> "$GITHUB_OUTPUT"
           fi
 
   build-frontend:
@@ -99,18 +107,38 @@ jobs:
             -t "rpdjf/matcha-backend:mr-${{ needs.changes.outputs.mr_number }}" \
             ./matcha-backend
 
+  build-db:
+    name: staging-deploy - Build Local DB Image (MR)
+    needs: changes
+    if: |
+      (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
+      needs.changes.outputs.db == 'true'
+    runs-on: [self-hosted, linux, x64, big-nas-x]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build DB Docker image locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOCKER_BUILDKIT=1 docker build \
+            -t "rpdjf/matcha-db:mr-${{ needs.changes.outputs.mr_number }}" \
+            ./matcha-db
+
   prepare-compose:
     name: staging-deploy - Prepare Staging Compose & Infomaniak DNS
     needs:
       - changes
       - build-frontend
       - build-backend
+      - build-db
     if: |
       always() &&
       (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
       needs.changes.result == 'success' &&
       (needs.build-frontend.result == 'success' || needs.build-frontend.result == 'skipped') &&
-      (needs.build-backend.result == 'success' || needs.build-backend.result == 'skipped')
+      (needs.build-backend.result == 'success' || needs.build-backend.result == 'skipped') &&
+      (needs.build-db.result == 'success' || needs.build-db.result == 'skipped')
     runs-on: [self-hosted, linux, x64, big-nas-x]
     outputs:
       compose_path: ${{ steps.compose.outputs.compose_path }}
@@ -143,15 +171,24 @@ jobs:
             FRONTEND_IMAGE="rpdjf/matcha-frontend:latest"
           fi
 
+          if [[ "${{ needs.changes.outputs.db }}" == "true" ]]; then
+            DB_IMAGE="rpdjf/matcha-db:mr-${MR_NUM}"
+          else
+            DB_IMAGE="rpdjf/matcha-db:latest"
+          fi
+
           mkdir -p "$STAGING_DIR"
 
           sed \
             -e "s|image: rpdjf/matcha-backend\(:[^[:space:]]*\)\?|image: ${BACKEND_IMAGE}|g" \
             -e "s|image: rpdjf/matcha-frontend\(:[^[:space:]]*\)\?|image: ${FRONTEND_IMAGE}|g" \
+            -e "s|image: rpdjf/matcha-db\(:[^[:space:]]*\)\?|image: ${DB_IMAGE}|g" \
             -e "s|container_name: matcha-backend|container_name: matcha-backend-staging-mr-${MR_NUM}|g" \
             -e "s|container_name: matcha-frontend|container_name: matcha-frontend-staging-mr-${MR_NUM}|g" \
+            -e "s|container_name: matcha-db|container_name: matcha-db-staging-mr-${MR_NUM}|g" \
             -e "s|traefik\.http\.routers\.matcha-backend\.|traefik.http.routers.matcha-backend-mr-${MR_NUM}.|g" \
             -e "s|traefik\.http\.routers\.matcha-frontend\.|traefik.http.routers.matcha-frontend-mr-${MR_NUM}.|g" \
+            -e "s|traefik\.http\.routers\.matcha-db\.|traefik.http.routers.matcha-db-mr-${MR_NUM}.|g" \
             -e "s|adopte-ton-dev\.ruinfo\.dev|${STAGING_HOST}|g" \
             "$BASE_COMPOSE" > "$COMPOSE_FILE"
 
@@ -249,7 +286,6 @@ jobs:
     needs:
       - changes
       - prepare-compose
-
     if: |
       always() &&
       (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
@@ -283,6 +319,10 @@ jobs:
 
           if [[ "${{ needs.changes.outputs.frontend }}" != "true" ]]; then
             docker pull rpdjf/matcha-frontend:latest
+          fi
+
+          if [[ "${{ needs.changes.outputs.db }}" != "true" ]]; then
+            docker pull rpdjf/matcha-db:latest
           fi
 
       - name: Start or update staging containers
