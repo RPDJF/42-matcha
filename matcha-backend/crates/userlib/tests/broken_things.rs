@@ -1,63 +1,28 @@
-use database::Db;
-use error_details::ErrorDetails;
+use database::{Db, EnvVars};
 use userlib::{
-	caches::{self, UserCache},
-	creation::{self, generate_new_user, validate_new_user},
-	errors::GenericUserErrors::{self, InternalError},
-	models::{ApiReqUser, repo::BasicUserRepo},
+	caches::{self},
+	creation::{self, validate_new_user},
+	errors::GenericUserErrors::InternalError,
+	models::ApiReqUser,
 };
 
-use std::error::Error;
+mod common;
 
-async fn send_to_userlib(
-	session_id: &str,
-	email: &str,
-	password: &str,
-	datacache: &UserCache,
-	db: &impl BasicUserRepo,
-) -> Result<String, ErrorDetails<GenericUserErrors>>
-{
-	let i = ApiReqUser {
-		email_address: String::from(email),
-		password: String::from(password),
-		birth_date: 12,
-	};
-	generate_new_user(i, datacache, db, session_id).await
-}
-
-#[tokio::test]
-async fn successful_user_creation() -> Result<(), Box<dyn Error>>
-{
-	let cache = caches::UserCache::new();
-	let db = Db::new(Some("./db_tests_success.db"))
-		.await
-		.map_err(|e| format!("Error with DB: {e}"))?;
-
-	let id = "genuinely_what_is_a_token";
-
-	let correct_pw = "Str0ngPassword!";
-	let email = "jax@matcha.com";
-
-	let otp = send_to_userlib(id, email, correct_pw, &cache, &db)
-		.await
-		.map_err(|e| format!("Cache insertion failed: {}", e.error_code()))?;
-
-	let user = validate_new_user(&otp, &cache, &db, id)
-		.await
-		.map_err(|e| format!("Cache retrieval failed: {}", e.error_code()))?;
-
-	println!(
-		"Success! Email: {}, UUID: {}",
-		user.email_address, user.uuid
-	);
-	Ok(())
-}
+use common::send_to_userlib;
 
 #[tokio::test]
 async fn double_email() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let db = Db::new(Some("./db_tests_double.db"))
+	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let str = format!(
+		"mysql://{}:{}@{}:{}",
+		env.db_user_name(),
+		env.db_password(),
+		env.db_address(),
+		env.db_port_number(),
+	);
+	let db = Db::test(&str, env.db_database_name())
 		.await
 		.map_err(|e| format!("Error with DB: {e}"))?;
 
@@ -85,6 +50,7 @@ async fn double_email() -> Result<(), String>
 			_ => println!("Email {email}: {} all good :)", i.error_code()),
 		},
 	}
+	db.close().await.map_err(|e| format!("{e}"))?;
 	Ok(())
 }
 
@@ -92,10 +58,18 @@ async fn double_email() -> Result<(), String>
 async fn bad_emails() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let correct_pw = "Str0ngPassword!";
-	let db = Db::new(Some("./db_tests.db"))
+	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let str = format!(
+		"mysql://{}:{}@{}:{}",
+		env.db_user_name(),
+		env.db_password(),
+		env.db_address(),
+		env.db_port_number(),
+	);
+	let db = Db::test(&str, env.db_database_name())
 		.await
 		.map_err(|e| format!("Error with DB: {e}"))?;
+	let correct_pw = "Str0ngPassword!";
 	let emails = [
 		"",
 		"           ",
@@ -133,6 +107,7 @@ async fn bad_emails() -> Result<(), String>
 			},
 		}
 	}
+	db.close().await.map_err(|e| format!("{e}"))?;
 	Ok(())
 }
 
@@ -140,7 +115,15 @@ async fn bad_emails() -> Result<(), String>
 async fn bad_passwords() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let db: Db = Db::new(Some("./db_tests_pw.db"))
+	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let str = format!(
+		"mysql://{}:{}@{}:{}",
+		env.db_user_name(),
+		env.db_password(),
+		env.db_address(),
+		env.db_port_number(),
+	);
+	let db = Db::test(&str, env.db_database_name())
 		.await
 		.map_err(|e| format!("Error with DB: {e}"))?;
 	let passwords = [
@@ -178,5 +161,6 @@ async fn bad_passwords() -> Result<(), String>
 			},
 		}
 	}
+	db.close().await.map_err(|e| format!("{e}"))?;
 	Ok(())
 }

@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 23:11:36 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/08 18:28:04 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,22 +14,53 @@ mod errors;
 mod globals;
 mod routes;
 use axum::Router;
-use database::Db;
+use database::{Db, EnvVars};
 use std::error::Error;
-use tokio::signal;
+use tokio::signal::{self, unix::SignalKind};
 use userlib::caches::{UserCache, create_cache};
 
 use crate::globals::WebApiState;
+
+/// Installs the SIGINT and SIGTERM signal listeners.
+/// We allow `.expect()` to be used becuase if we can't listen for SIGTERM we
+/// might as well just not launch the app.
+async fn shutdown_signals()
+{
+	let ctrl_c = async {
+		signal::ctrl_c().await.unwrap_or_default();
+	};
+	let term = async {
+		#[allow(clippy::expect_used)]
+		signal::unix::signal(SignalKind::terminate())
+			.expect("Failed to bind to terminate.")
+			.recv()
+			.await;
+	};
+
+	tokio::select! {
+		() = ctrl_c => {},
+		() = term => {},
+	}
+}
 
 /// Starts the Matcha backend!
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>>
 {
-	let database = Db::new(None).await?;
+	let env = EnvVars::new()?;
+	let str = format!(
+		"mysql://{}:{}@{}:{}/{}",
+		env.db_user_name(),
+		env.db_password(),
+		env.db_address(),
+		env.db_port_number(),
+		env.db_database_name()
+	);
+	let database = Db::new(&str).await?;
 	let datacache: UserCache = create_cache();
 
 	let api_state = WebApiState {
-		db: database,
+		db: database.clone(),
 		cache: datacache,
 	};
 
@@ -40,12 +71,9 @@ async fn main() -> Result<(), Box<dyn Error>>
 
 	let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
 
-	let ctrl_c_handler = async {
-		signal::ctrl_c().await.unwrap_or_default();
-	};
-
 	axum::serve(listener, app)
-		.with_graceful_shutdown(ctrl_c_handler)
+		.with_graceful_shutdown(shutdown_signals())
 		.await?;
+	database.close().await?;
 	Ok(())
 }

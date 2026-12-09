@@ -14,7 +14,6 @@ tower-http = { version = "0.7.0", features = ["fs", "cors"] }
 business = { path = "../business", package = "matcha-business" }
 userlib = { path = "../userlib" }
 tokio = { workspace = true}
-anyhow = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
 rand = { workspace = true }

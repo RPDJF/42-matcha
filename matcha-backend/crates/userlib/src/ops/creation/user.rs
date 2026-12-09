@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/01 21:18:25 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/06 18:51:46 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,6 @@ fn insert_into_hashmap(
 		str = String::from(str::from_utf8_unchecked(&vec));
 	}
 
-	//FIXME: DELETE THIS ONCE WE'RE DONE WITH ARGON2
 	let otp_and_user = (str.clone(), new_user);
 
 	// TODO: check pending duplicates
@@ -61,16 +60,6 @@ fn insert_into_hashmap(
 		Ok(()) => Ok(str),
 		Err(val) => Err(ErrorDetails::from_userlib(val)),
 	}
-}
-
-async fn check_if_exists(
-	email: &str,
-	db: &impl BasicUserRepo,
-) -> Result<bool, ErrorDetails<GenericUserErrors>>
-{
-	db.exists_mail(email)
-		.await
-		.map_err(ErrorDetails::from_userlib)
 }
 
 /// Validates a user creation requests and inserts it into the `DataCache` for
@@ -87,7 +76,11 @@ pub async fn generate_new_user(
 	session_id: &str,
 ) -> Result<String, ErrorDetails<GenericUserErrors>>
 {
-	if check_if_exists(&payload.email_address, db).await? {
+	if db
+		.exists_mail(&payload.email_address)
+		.await
+		.map_err(ErrorDetails::from_userlib)?
+	{
 		return Err(ErrorDetails::from_userlib(GenericUserErrors::AddressInUse));
 	}
 

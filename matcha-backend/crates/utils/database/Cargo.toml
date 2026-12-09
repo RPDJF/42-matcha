@@ -4,9 +4,10 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
-sea-orm = { version = "2.0.2", features = ["runtime-tokio-rustls", "sqlx-mysql", "sqlx-sqlite", "with-json", "with-uuid", "entity-registry", "schema-sync"] }
+sea-orm = { version = "2.0.2", features = ["runtime-tokio-rustls", "sqlx-mysql", "with-json", "with-uuid", "entity-registry", "schema-sync"] }
 async-trait = { workspace = true }
-uuid = { workspace = true}
+uuid = { workspace = true }
+tokio = { workspace = true }
 userlib = { path = "../../userlib" }
 
 [lints]
