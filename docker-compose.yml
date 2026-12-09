@@ -9,6 +9,8 @@ services:
     build: ./matcha-db
     env_file: .env
     restart: always
+    volumes:
+      - ./data/matcha-db/mysql:/var/lib/mysql
     networks:
       - matcha
 
@@ -44,7 +46,6 @@ services:
       - "traefik.http.routers.matcha-frontend.priority=1"
       - "traefik.http.routers.matcha-frontend.entrypoints=websecure"
       - "traefik.http.routers.matcha-frontend.tls=true"
-
 
   traefik-cert-gen:
     image: alpine:latest
