@@ -63,6 +63,12 @@ jobs:
     uses: ./.github/workflows/backend-image-deploy.yml
     secrets: inherit
 
+  db:
+    needs: changes
+    if: needs.changes.outputs.db == 'true'
+    uses: ./.github/workflows/database-image-deploy.yml
+    secrets: inherit
+
   deploy:
     needs:
       - changes
