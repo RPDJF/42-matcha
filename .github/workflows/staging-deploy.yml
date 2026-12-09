@@ -195,7 +195,7 @@ jobs:
             -e "s|traefik\.http\.routers\.matcha-frontend\.|traefik.http.routers.matcha-frontend-mr-${MR_NUM}.|g" \
             -e "s|traefik\.http\.routers\.matcha-db\.|traefik.http.routers.matcha-db-mr-${MR_NUM}.|g" \
             -e "s|adopte-ton-dev\.ruinfo\.dev|${STAGING_HOST}|g" \
-            -e "s|env_file:[[:space:]]*\.env|env_file: ${ENV_FILE}|g" \
+            -e "s|env_file:[[:space:]]*\\./\\.secrets/matcha/\\.env|env_file: ${ENV_FILE}|g" \
             "$BASE_COMPOSE" > "$COMPOSE_FILE"
 
           echo "compose_path=${COMPOSE_FILE}" >> "$GITHUB_OUTPUT"

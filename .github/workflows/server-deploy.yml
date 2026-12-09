@@ -113,7 +113,7 @@ jobs:
 
           echo "id=$(echo "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
 
-      - name: Sync MariaDB secrets to /deploy/.env
+      - name: Sync MariaDB secrets to /deploy/.secrets/matcha/.env
         shell: bash
         env:
           MARIADB_ADDRESS_NAME: ${{ secrets.MARIADB_ADDRESS_NAME }}
@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ENV_FILE="/deploy/.env"
+          ENV_FILE="/deploy/.secrets/matcha/.env"
           TMP_FILE="${ENV_FILE}.tmp"
 
           mkdir -p "$(dirname "$ENV_FILE")"
