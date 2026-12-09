@@ -7,6 +7,7 @@ on:
     paths:
       - "matcha-frontend/**"
       - "matcha-backend/**"
+      - "matcha-db/**"
 
 permissions:
   contents: read
@@ -19,6 +20,7 @@ jobs:
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
+      db: ${{ steps.filter.outputs.db }}
 
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +53,12 @@ jobs:
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
 
+          if echo "$CHANGED" | grep -q '^matcha-db/'; then
+            echo "db=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "db=false" >> "$GITHUB_OUTPUT"
+          fi
+
   frontend:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
@@ -74,16 +82,20 @@ jobs:
       - changes
       - frontend
       - backend
+      - db
 
     if: |
       always() &&
       needs.changes.result == 'success' &&
       (needs.changes.outputs.frontend == 'true' ||
-       needs.changes.outputs.backend == 'true') &&
+       needs.changes.outputs.backend == 'true' ||
+       needs.changes.outputs.db == 'true') &&
       (needs.frontend.result == 'success' ||
        needs.frontend.result == 'skipped') &&
       (needs.backend.result == 'success' ||
-       needs.backend.result == 'skipped')
+       needs.backend.result == 'skipped') &&
+      (needs.db.result == 'success' ||
+       needs.db.result == 'skipped')
 
     runs-on: [self-hosted, linux, x64, big-nas-x]
 

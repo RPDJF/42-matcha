@@ -8,13 +8,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-tokio = { workspace = true}
-anyhow = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
-sea-orm = { workspace = true }
 uuid = { workspace = true}
 userlib = { path = "../userlib" }
+async-trait = { workspace = true }
 
 [lints]
 workspace = true

@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:06:06 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/24 23:38:48 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 20:27:19 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,12 +17,13 @@ use axum::{
 	Router,
 	routing::{delete, get, patch, post, put},
 };
-use userlib::caches::UserCache;
+
+use crate::globals::WebApiState;
 
 /// Collects every get route and nests it accordingly. Returns a router.
 /// Used only in debug builds.
 #[cfg(debug_assertions)]
-pub fn get_routes() -> Router<UserCache>
+pub fn get_routes() -> Router<WebApiState>
 {
 	Router::new()
 		.route("/list", get(users::get_users))
@@ -32,13 +33,13 @@ pub fn get_routes() -> Router<UserCache>
 /// Collects every get route and nests it accordingly. Returns a router.
 /// Used only in release builds.
 #[cfg(not(debug_assertions))]
-pub fn get_routes() -> Router<UserCache>
+pub fn get_routes() -> Router<WebApiState>
 {
 	Router::new().nest("/auth", auth::get_routes())
 }
 
 /// Collects every post route and nests it accordingly. Returns a router.
-pub fn post_routes() -> Router<UserCache>
+pub fn post_routes() -> Router<WebApiState>
 {
 	Router::new().nest("/auth", auth::post_routes())
 }

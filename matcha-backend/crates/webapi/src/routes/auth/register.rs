@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 14:26:54 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/08 19:59:28 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,9 @@ use axum_extra::extract::{
 };
 use rand::distr::{Alphanumeric, SampleString};
 use time::Duration;
-use userlib::{
-	caches::UserCache, creation::user::generate_new_user, errors::GenericUserErrors,
-	models::generic::ApiReqUser,
-};
+use userlib::{creation::generate_new_user, errors::GenericUserErrors, models::ApiReqUser};
+
+use crate::globals::WebApiState;
 
 /// Registers a new user.
 /// Returns:
@@ -34,7 +33,7 @@ use userlib::{
 /// - 409 Conflict if the email address already exists.
 /// - 500 Internal Server Error if something goes horribly wrong in the API.
 pub async fn register(
-	State(db): State<UserCache>,
+	State(state): State<WebApiState>,
 	jar: CookieJar,
 	Json(payload): Json<ApiReqUser>,
 ) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
@@ -44,11 +43,11 @@ pub async fn register(
 		|cookie| cookie.value().to_owned(),
 	);
 
-	match generate_new_user(payload, &db, &id) {
+	match generate_new_user(payload, &state.cache, &state.db, &id).await {
 		Ok(val) => {
 			let cookie = Cookie::build((SESSION_ID, id))
 				.http_only(true)
-				.secure(true)
+				.secure(!cfg!(debug_assertions))
 				.same_site(SameSite::Lax)
 				.path("/")
 				.max_age(Duration::minutes(5))

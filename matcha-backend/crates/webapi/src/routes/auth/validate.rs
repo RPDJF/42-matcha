@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 01:16:54 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 16:22:06 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 21:10:04 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,9 @@ use axum_extra::extract::CookieJar;
 use error_details::ErrorDetails;
 use jsonwebtoken::{EncodingKey, Header, encode};
 use std::time::{SystemTime, UNIX_EPOCH};
-use userlib::{
-	caches::UserCache, creation::user::validate_new_user, errors::GenericUserErrors,
-	models::generic::ApiRespBasicUser,
-};
+use userlib::{creation::validate_new_user, errors::GenericUserErrors, models::ApiRespBasicUser};
+
+use crate::globals::WebApiState;
 
 /// Creates a JWT to return to the user.
 #[allow(clippy::cast_possible_truncation)]
@@ -34,6 +33,9 @@ use userlib::{
 #[allow(clippy::as_conversions)]
 pub fn create_token(user: ApiRespBasicUser) -> Result<Claims<String>, WebApiErrorTypes>
 {
+	//FIXME: Serialize the ApiRespBasicUser as the token data
+	//		Alternatively, extract this in template function that serializes the
+	//		T into the Token
 	let timestamp = SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.unwrap_or_default()
@@ -72,13 +74,13 @@ pub fn create_token(user: ApiRespBasicUser) -> Result<Claims<String>, WebApiErro
 /// - 400 If the OTP or `SessionID` are wrong or missing.
 /// - 409 Conflict if the user already exists in the database.
 pub async fn validate(
-	State(db): State<UserCache>,
+	State(db): State<WebApiState>,
 	jar: CookieJar,
 	Json(otp_code): Json<OtpCode>,
 ) -> (StatusCode, Json<HTTPResponse<'static, Claims<String>>>)
 {
 	if let Some(id) = jar.get(SESSION_ID).map(|cookie| cookie.value().to_owned()) {
-		match validate_new_user(&otp_code.otp_code, &db, &id) {
+		match validate_new_user(&otp_code.otp_code, &db.cache, &db.db, &id).await {
 			Ok(val) => {
 				if let Ok(token) = create_token(val) {
 					return (

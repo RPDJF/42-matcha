@@ -60,6 +60,7 @@ jobs:
             docker rm -f \
               "matcha-backend-staging-mr-${{ needs.init.outputs.mr_number }}" \
               "matcha-frontend-staging-mr-${{ needs.init.outputs.mr_number }}" \
+              "matcha-db-staging-mr-${{ needs.init.outputs.mr_number }}" \
               2>/dev/null || true
           fi
 
@@ -72,6 +73,7 @@ jobs:
           TARGET_IMAGES=(
             "rpdjf/matcha-backend:${MR_TAG}"
             "rpdjf/matcha-frontend:${MR_TAG}"
+            "rpdjf/matcha-db:${MR_TAG}"
           )
 
           for img in "${TARGET_IMAGES[@]}"; do
