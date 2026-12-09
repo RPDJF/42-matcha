@@ -6,8 +6,15 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 17:33:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/08/25 16:17:28 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 19:46:34 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-pub mod generic;
+mod generic;
+mod partial;
+pub mod repo;
+mod user;
+
+pub use generic::{ApiReqUser, ApiRespBasicUser};
+pub use partial::PartialUser;
+pub use user::BasicUser;

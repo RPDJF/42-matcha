@@ -12,14 +12,16 @@ argon2 = { version = "0.6.0", features = ["parallel"] }
 regex = "1.12.4"
 email_address = "0.2.9"
 uuid = { workspace = true}
-tokio = { workspace = true}
 serde = { workspace = true }
-anyhow = { workspace = true }
 thiserror = { workspace = true }
-sea-orm = { workspace = true }
 rand = { workspace = true }
 datacache = { path = "../utils/datacache" }
 error-details = { path = "../utils/errordetails" }
+async-trait = { workspace = true }
+
+[dev-dependencies]
+database = { path = "../utils/database" }
+tokio = { workspace = true}
 
 [lints]
 workspace = true

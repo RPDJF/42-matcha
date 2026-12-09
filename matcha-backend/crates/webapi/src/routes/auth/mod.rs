@@ -6,27 +6,27 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:06:06 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/25 01:17:21 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 20:27:35 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-pub mod login;
-pub mod register;
-pub mod validate;
+mod login;
+mod register;
+mod validate;
 
+use crate::globals::WebApiState;
 use axum::{
 	Router,
 	routing::{delete, get, patch, post, put},
 };
-use userlib::caches::UserCache;
 
 /// Regosters every GET route for /auth.
-pub fn get_routes() -> Router<UserCache>
+pub fn get_routes() -> Router<WebApiState>
 {
 	Router::new()
 }
 /// Regosters every POST route for /auth.
-pub fn post_routes() -> Router<UserCache>
+pub fn post_routes() -> Router<WebApiState>
 {
 	Router::new()
 		.route("/register", post(register::register))
