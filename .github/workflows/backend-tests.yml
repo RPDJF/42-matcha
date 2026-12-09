@@ -22,5 +22,16 @@ jobs:
       - name: Setup Nightly Rust
         uses: dtolnay/rust-toolchain@nightly
 
+      - uses: getong/mariadb-action@v1.11
+        with:
+          mysql database: 'matcha_tests'
+          mysql root password: ${{ secrets.RootPassword }}
+
       - name: Run Test Suite
         run: cargo test --all-features
+        env:
+          MARIADB_USER_NAME: "root"
+          MARIADB_USER_PASSWORD: ${{ secrets.RootPassword }}
+          MARIADB_ADDRESS_NAME: "localhost"
+          MARIADB_PORT_NUMBER: "3306"
+          MARIADB_DATABASE_NAME: "matcha"
