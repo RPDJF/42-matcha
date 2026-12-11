@@ -1,0 +1,66 @@
+name: Frontend Test Suite
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+  push:
+    paths:
+      - "matcha-frontend/**"
+
+concurrency:
+  group: frontend-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  frontend-format-tests:
+    name: Frontend Format Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    defaults:
+      run:
+        working-directory: matcha-frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: matcha-frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Formatter check
+        run: npm run format:check
+
+  frontend-unit-tests:
+    name: Frontend Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    defaults:
+      run:
+        working-directory: matcha-frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: matcha-frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test

@@ -13,7 +13,15 @@ COPY Cargo.toml ./
 
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-RUN RUSTFLAGS="-Z threads=$(nproc)" cargo build --release
+
+ARG APP_BUILD
+RUN if [ "$APP_BUILD" = "release" ]; then \
+      RUSTFLAGS="-Z threads=$(nproc)" cargo build --release && \
+      cp -rf target/release/matcha-webapi matcha-webapi; \
+    else \
+      RUSTFLAGS="-Z threads=$(nproc)" cargo build && \
+      cp -rf target/debug/matcha-webapi matcha-webapi; \
+    fi
 
 # Runner
 
@@ -21,7 +29,7 @@ FROM alpine:latest AS runtime
 
 WORKDIR /app
 
-COPY --from=backend-builder /app/backend/target/release/matcha-webapi ./matcha-webapi
+COPY --from=backend-builder /app/backend/matcha-webapi ./matcha-webapi
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 EXPOSE 3000
