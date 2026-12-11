@@ -62,19 +62,19 @@ jobs:
   frontend:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
-    uses: ./.github/workflows/frontend-image-deploy.yml
+    uses: ./.github/workflows/server-deploy.d/frontend-image-deploy.yml
     secrets: inherit
 
   backend:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    uses: ./.github/workflows/backend-image-deploy.yml
+    uses: ./.github/workflows/server-deploy.d/backend-image-deploy.yml
     secrets: inherit
 
   db:
     needs: changes
     if: needs.changes.outputs.db == 'true'
-    uses: ./.github/workflows/database-image-deploy.yml
+    uses: ./.github/workflows/server-deploy.d/database-image-deploy.yml
     secrets: inherit
 
   deploy:
