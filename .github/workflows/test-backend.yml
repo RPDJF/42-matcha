@@ -2,6 +2,7 @@ name: Backend Test Suite
 
 on:
   pull_request:
+    types: [opened, reopened]
 
   push:
     paths:
