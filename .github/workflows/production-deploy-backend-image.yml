@@ -24,6 +24,8 @@ jobs:
         with:
           context: ./matcha-backend
           push: true
+          build-args: |
+            APP_BUILD=release
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/matcha-backend:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/matcha-backend:${{ github.sha }}

@@ -1,3 +1,4 @@
 data/matcha-db/mysql/
 .cache
 .env
+cookies.txt

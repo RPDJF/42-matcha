@@ -1,4 +1,4 @@
-name: Cleanup Matcha Staging
+name: Staging Cleanup
 
 on:
   pull_request:
@@ -181,37 +181,49 @@ jobs:
           fi
 
   cleanup-github-deployment:
-    name: Remove GitHub Staging Deployment & Environment
+    name: Deactivate & Remove MR Deployments in stagings
     needs:
       - init
       - stop-containers-and-images
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deactivate and delete GitHub staging deployments
+      - name: Deactivate and delete GitHub staging deployments for this MR
         env:
           GH_TOKEN: ${{ github.token }}
-          ENV_NAME: staging-mr-${{ needs.init.outputs.mr_number }}
+          ENV_NAME: stagings
+          MR_NUM: ${{ needs.init.outputs.mr_number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
 
-          DEPLOYMENT_IDS=$(gh api "repos/${{ github.repository }}/deployments?environment=${ENV_NAME}" --jq '.[].id')
+          TARGET_DESC="Staging MR #${MR_NUM}"
+
+          DEPLOYMENT_IDS=$(gh api --paginate \
+            "repos/${{ github.repository }}/deployments?environment=${ENV_NAME}" \
+            | jq -r --arg desc "$TARGET_DESC" --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
+              .[]
+              | select(
+                  .description == $desc
+                  or .sha == $sha
+                  or .ref == $ref
+                )
+              | .id
+            ')
 
           if [[ -n "$DEPLOYMENT_IDS" ]]; then
             for dep_id in $DEPLOYMENT_IDS; do
-              # 1. GitHub exige que le déploiement soit inactive avant de pouvoir le supprimer
               gh api "repos/${{ github.repository }}/deployments/${dep_id}/statuses" \
                 -f state="inactive" \
-                -f description="Staging MR #${{ needs.init.outputs.mr_number }} cleaned up" >/dev/null
+                -f description="Staging MR #${MR_NUM} cleaned up" >/dev/null
 
-              # 2. Suppression du déploiement
-              gh api -X DELETE "repos/${{ github.repository }}/deployments/${dep_id}" >/dev/null || true
-              echo "Removed deployment id=${dep_id} (${ENV_NAME})"
+              if gh api -X DELETE "repos/${{ github.repository }}/deployments/${dep_id}" >/dev/null; then
+                echo "Removed deployment id=${dep_id} (${ENV_NAME}, MR #${MR_NUM})"
+              else
+                echo "::warning::Could not delete deployment id=${dep_id} (${ENV_NAME}, MR #${MR_NUM})"
+              fi
             done
           else
-            echo "No deployments found for ${ENV_NAME}."
+            echo "No deployments found for MR #${MR_NUM} in ${ENV_NAME}."
           fi
-
-          # 3. Suppression de l'environnement lui-même (retire l'entrée dans Environments)
-          gh api -X DELETE "repos/${{ github.repository }}/environments/${ENV_NAME}" >/dev/null 2>&1 || true
-          echo "Removed environment ${ENV_NAME}"

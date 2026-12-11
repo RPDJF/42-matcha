@@ -1,0 +1,75 @@
+name: Backend Test Suite
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+  push:
+    paths:
+      - "matcha-backend/**"
+
+concurrency:
+  group: backend-tests-${{ github.event.pull_request.number || github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  backend-format-tests:
+    name: Backend Format Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    defaults:
+      run:
+        working-directory: matcha-backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: clippy, rustfmt
+
+      - name: Run Linter check
+        run: cargo clippy
+
+      - name: Run Formatter check
+        run: cargo fmt --check
+
+  backend-unit-tests:
+    name: Backend Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    defaults:
+      run:
+        working-directory: matcha-backend
+
+    services:
+      mariadb:
+        image: mariadb:latest
+        env:
+          MARIADB_ROOT_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          MARIADB_DATABASE: matcha_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Run Test Suite
+        run: cargo test --all-features
+        env:
+          MARIADB_USER_NAME: "root"
+          MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
+          MARIADB_ADDRESS_NAME: "localhost"
+          MARIADB_PORT_NUMBER: "3306"
+          MARIADB_DATABASE_NAME: "matcha"
