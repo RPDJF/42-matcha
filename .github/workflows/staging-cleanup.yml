@@ -202,7 +202,7 @@ jobs:
 
           DEPLOYMENT_IDS=$(gh api --paginate \
             "repos/${{ github.repository }}/deployments?environment=${ENV_NAME}" \
-            --jq --arg desc "$TARGET_DESC" --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
+            | jq -r --arg desc "$TARGET_DESC" --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
               .[]
               | select(
                   .description == $desc
