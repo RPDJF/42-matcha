@@ -2,11 +2,8 @@ name: Frontend Test Suite
 
 on:
   pull_request:
-    branches-ignore:
-      - main
+
   push:
-    branches-ignore:
-      - main
     paths:
       - "matcha-frontend/**"
 
