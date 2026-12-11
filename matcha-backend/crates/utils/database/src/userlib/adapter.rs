@@ -11,15 +11,16 @@
 /* ************************************************************************** */
 
 use crate::Db;
-use sea_orm::ActiveValue::Set;
-use sea_orm::entity::prelude::*;
-use userlib::errors::GenericUserErrors;
-use userlib::models::repo::BasicUserRepo;
-use userlib::models::{BasicUser, PartialUser};
+use sea_orm::{ActiveValue::Set, entity::prelude::*};
+use userlib::{
+	errors::GenericUserErrors,
+	models::{BasicUser, PartialUser, repo::BasicUserRepo},
+};
 
-use crate::seaorm_get_one;
-use crate::userlib::model::ActiveModel;
-use crate::userlib::{Entity, Model};
+use crate::{
+	seaorm_get_one,
+	userlib::{Entity, Model, model::ActiveModel},
+};
 
 #[async_trait::async_trait]
 impl BasicUserRepo for Db

@@ -6,24 +6,24 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 01:16:54 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/11 23:37:48 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/11/30 21:10:04 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::errors::ErrorTypes::{UserLibErrors, WebApiErrors};
-use crate::errors::FromWebApiErrors;
-use crate::errors::WebApiErrorTypes::{self, InternalError, NoSessionID};
-use crate::globals::{Claims, HTTPResponse, OtpCode, SECONDS, SECRET, SESSION_ID};
-use axum::Json;
-use axum::extract::State;
-use axum::http::StatusCode;
+use crate::{
+	errors::{
+		ErrorTypes::{UserLibErrors, WebApiErrors},
+		FromWebApiErrors,
+		WebApiErrorTypes::{self, InternalError, NoSessionID},
+	},
+	globals::{Claims, HTTPResponse, OtpCode, SECONDS, SECRET, SESSION_ID},
+};
+use axum::{Json, extract::State, http::StatusCode};
 use axum_extra::extract::CookieJar;
 use error_details::ErrorDetails;
 use jsonwebtoken::{EncodingKey, Header, encode};
 use std::time::{SystemTime, UNIX_EPOCH};
-use userlib::creation::validate_new_user;
-use userlib::errors::GenericUserErrors;
-use userlib::models::ApiRespBasicUser;
+use userlib::{creation::validate_new_user, errors::GenericUserErrors, models::ApiRespBasicUser};
 
 use crate::globals::WebApiState;
 

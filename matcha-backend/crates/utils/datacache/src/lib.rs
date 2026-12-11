@@ -10,10 +10,12 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use std::collections::HashMap;
-use std::hash::Hash;
-use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+	collections::HashMap,
+	hash::Hash,
+	sync::{Arc, RwLock},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use crate::errors::DatacacheError;
 

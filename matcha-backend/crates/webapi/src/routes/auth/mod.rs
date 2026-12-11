@@ -15,8 +15,10 @@ mod register;
 mod validate;
 
 use crate::globals::WebApiState;
-use axum::Router;
-use axum::routing::{delete, get, patch, post, put};
+use axum::{
+	Router,
+	routing::{delete, get, patch, post, put},
+};
 
 /// Regosters every GET route for /auth.
 pub fn get_routes() -> Router<WebApiState>

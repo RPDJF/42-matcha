@@ -1,6 +1,8 @@
 use database::{Db, EnvVars};
-use userlib::caches::{self};
-use userlib::creation::validate_new_user;
+use userlib::{
+	caches::{self},
+	creation::validate_new_user,
+};
 
 use std::error::Error;
 

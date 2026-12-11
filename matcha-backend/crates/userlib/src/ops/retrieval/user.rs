@@ -12,10 +12,11 @@
 
 use error_details::ErrorDetails;
 
-use crate::caches::UserCache;
-use crate::errors::{FromUserlibErrors, GenericUserErrors};
-use crate::models::ApiRespBasicUser;
-use crate::models::repo::BasicUserRepo;
+use crate::{
+	caches::UserCache,
+	errors::{FromUserlibErrors, GenericUserErrors},
+	models::{ApiRespBasicUser, repo::BasicUserRepo},
+};
 
 /// # Errors
 /// SHUT UP

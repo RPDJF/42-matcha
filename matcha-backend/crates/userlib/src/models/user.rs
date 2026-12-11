@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::errors::GenericUserErrors::{self, InternalError};
-use crate::models::generic::ApiReqUser;
+use crate::{
+	errors::GenericUserErrors::{self, InternalError},
+	models::generic::ApiReqUser,
+};
 use argon2::{Algorithm, Argon2, Params, PasswordHasher, Version};
 use email_address::EmailAddress;
 use error_details::ValidatorError;
