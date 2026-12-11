@@ -10,18 +10,18 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::{
-	errors::ErrorTypes::UserLibErrors,
-	globals::{HTTPResponse, OtpCode, SESSION_ID},
-};
-use axum::{Json, extract::State, http::StatusCode};
-use axum_extra::extract::{
-	CookieJar,
-	cookie::{Cookie, SameSite},
-};
+use crate::errors::ErrorTypes::UserLibErrors;
+use crate::globals::{HTTPResponse, OtpCode, SESSION_ID};
+use axum::Json;
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum_extra::extract::CookieJar;
+use axum_extra::extract::cookie::{Cookie, SameSite};
 use rand::distr::{Alphanumeric, SampleString};
 use time::Duration;
-use userlib::{creation::generate_new_user, errors::GenericUserErrors, models::ApiReqUser};
+use userlib::creation::generate_new_user;
+use userlib::errors::GenericUserErrors;
+use userlib::models::ApiReqUser;
 
 use crate::globals::WebApiState;
 

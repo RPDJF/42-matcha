@@ -13,10 +13,8 @@
 mod auth;
 mod users;
 
-use axum::{
-	Router,
-	routing::{delete, get, patch, post, put},
-};
+use axum::Router;
+use axum::routing::{delete, get, patch, post, put};
 
 use crate::globals::WebApiState;
 
