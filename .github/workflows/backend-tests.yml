@@ -8,7 +8,28 @@ on:
       - "matcha-backend/**"
 
 jobs:
-  test:
+  backend-format-tests:
+    name: Backend Format Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: matcha-backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: clippy
+
+      - name: Run Linter check
+        run: cargo clippy
+
+  backend-unit-tests:
+    name: Backend Unit Tests
     runs-on: ubuntu-latest
 
     defaults:
@@ -24,7 +45,7 @@ jobs:
 
       - uses: getong/mariadb-action@v1.11
         with:
-          mysql database: 'matcha_tests'
+          mysql database: "matcha_tests"
           mysql root password: ${{ secrets.MARIADB_ROOTPASSWORD }}
 
       - name: Run Test Suite

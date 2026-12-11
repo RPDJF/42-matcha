@@ -1,4 +1,4 @@
-name: Frontend Tests - matcha-frontend
+name: Frontend Test Suite
 
 on:
   push:
@@ -8,8 +8,31 @@ on:
       - "matcha-frontend/**"
 
 jobs:
-  test-frontend:
-    name: Run Frontend Tests
+  frontend-format-tests:
+    name: Frontend Format Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: matcha-frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Prettier check
+        run: npm run format:check
+
+  frontend-unit-tests:
+    name: Frontend Unit Tests
     runs-on: ubuntu-latest
 
     defaults:
