@@ -1,4 +1,4 @@
-name: Deploy Matcha Staging
+name: Staging Deploy
 
 on:
   pull_request:

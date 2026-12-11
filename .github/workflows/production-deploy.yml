@@ -1,4 +1,4 @@
-name: Deploy Matcha Server
+name: Production Deploy
 
 on:
   push:
