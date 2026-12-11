@@ -46,18 +46,24 @@ jobs:
       run:
         working-directory: matcha-backend
 
+    services:
+      mariadb:
+        image: mariadb:latest
+        env:
+          MARIADB_ROOT_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          MARIADB_DATABASE: matcha_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Nightly Rust
         uses: dtolnay/rust-toolchain@nightly
-
-      - name: Start MariaDB
-        uses: getong/mariadb-action@v1.11
-        with:
-          mysql database: "matcha_tests"
-          mysql root password: "${{ secrets.MARIADB_USER_PASSWORD }}"
 
       - name: Run Test Suite
         run: cargo test --all-features
