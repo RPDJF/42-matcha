@@ -327,7 +327,6 @@ jobs:
           MR_NUM: ${{ needs.changes.outputs.mr_number }}
           STAGING_DB_CONTAINER: ${{ needs.changes.outputs.staging_db_container }}
           MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}
-          MARIADB_PASSWORD: ${{ secrets.MARIADB_PASSWORD }}
           MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
           MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
           MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
@@ -344,7 +343,6 @@ jobs:
             echo ""
             printf 'MARIADB_ADDRESS_NAME=%q\n' "${STAGING_DB_CONTAINER}"
             printf 'MARIADB_DATABASE_NAME=%q\n' "${MARIADB_DATABASE_NAME:-}"
-            printf 'MARIADB_PASSWORD=%q\n' "${MARIADB_PASSWORD:-}"
             printf 'MARIADB_PORT_NUMBER=%q\n' "${MARIADB_PORT_NUMBER:-}"
             printf 'MARIADB_USER_NAME=%q\n' "${MARIADB_USER_NAME:-}"
             printf 'MARIADB_USER_PASSWORD=%q\n' "${MARIADB_USER_PASSWORD:-}"
