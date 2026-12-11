@@ -6,29 +6,22 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/10 19:52:46 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/11 17:01:33 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 mod errors;
 mod globals;
+mod logging;
 mod routes;
-use axum::{
-	Router,
-	http::Request,
-	middleware::{self, Next},
-	response::Response,
-};
+use axum::{Router, middleware::from_fn};
 use database::{Db, EnvVars};
 use logger::Logger;
-use std::{
-	error::Error,
-	time::{Instant, SystemTime},
-};
+use std::{error::Error, net::SocketAddr};
 use tokio::signal::{self, unix::SignalKind};
 use userlib::caches::{UserCache, create_cache};
 
-use crate::globals::WebApiState;
+use crate::{globals::WebApiState, logging::verbose_logger};
 
 /// Installs the SIGINT and SIGTERM signal listeners.
 /// We allow `.expect()` to be used becuase if we can't listen for SIGTERM we
@@ -50,31 +43,6 @@ async fn shutdown_signals()
 		() = ctrl_c => {},
 		() = term => {},
 	}
-}
-
-async fn verbose_logger(req: Request<axum::body::Body>, next: Next) -> Response
-{
-	let method = req.method().clone();
-	let uri = req.uri().clone();
-
-	Logger::info("API REQ", &format!("{method} {uri}"));
-
-	let start = Instant::now();
-	let res = next.run(req).await;
-	let elapsed = start.elapsed();
-
-	Logger::info(
-		"API RES",
-		&format!(
-			"{} {} {} ({:?})",
-			res.status().as_u16(),
-			res.status().canonical_reason().unwrap_or("?"),
-			uri,
-			elapsed
-		),
-	);
-
-	res
 }
 
 /// Starts the Matcha backend!
@@ -100,11 +68,12 @@ async fn main() -> Result<(), Box<dyn Error>>
 		cache: datacache,
 	};
 
-	let app: Router = Router::new()
+	let app = Router::new()
 		.nest(globals::API_V1, routes::get_routes())
 		.nest(globals::API_V1, routes::post_routes())
 		.with_state(api_state)
-		.layer(middleware::from_fn(verbose_logger));
+		.layer(from_fn(verbose_logger))
+		.into_make_service_with_connect_info::<SocketAddr>();
 
 	let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
 		.await
