@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/11 17:01:33 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/11 21:07:46 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,8 @@ async fn shutdown_signals()
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>>
 {
+	Logger::info("STARTUP", &String::from("Starting matcha backend!"));
+
 	let env = EnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}/{}",
@@ -61,6 +63,9 @@ async fn main() -> Result<(), Box<dyn Error>>
 	let database = Db::new(&str)
 		.await
 		.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+
+	Logger::info("STARTUP", &String::from("Connected to database."));
+
 	let datacache: UserCache = create_cache();
 
 	let api_state = WebApiState {
@@ -75,14 +80,26 @@ async fn main() -> Result<(), Box<dyn Error>>
 		.layer(from_fn(verbose_logger))
 		.into_make_service_with_connect_info::<SocketAddr>();
 
+	Logger::info("STARTUP", &String::from("Registered backend routes."));
+
+	//TODO: Make this env variable!
 	let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
 		.await
 		.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+
+	//TODO: ...and log it here.
+	Logger::info(
+		"STARTUP",
+		&String::from("Bound to listener on 0.0.0.0:3000. Waiting for connections..."),
+	);
 
 	axum::serve(listener, app)
 		.with_graceful_shutdown(shutdown_signals())
 		.await
 		.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+
+	Logger::info("SHUTDOWN", &String::from("Signal recieved, terminating..."));
+
 	database
 		.close()
 		.await
