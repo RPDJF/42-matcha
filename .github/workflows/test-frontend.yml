@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Prettier check
+      - name: Run Formatter check
         run: npm run format:check
 
   frontend-unit-tests:
