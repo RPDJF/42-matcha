@@ -308,9 +308,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RESPONSE=$(gh api repos/${{ github.repository }}/deployments \
+          MR_NUM="${{ needs.changes.outputs.mr_number }}"
+          RESPONSE=$(gh api "repos/${{ github.repository }}/deployments" \
             -f ref="${{ github.event.pull_request.head.sha }}" \
-            -f environment="staging-mr-${{ needs.changes.outputs.mr_number }}" \
+            -f environment="stagings" \
+            -f description="Staging MR #${MR_NUM}" \
+            -F transient_environment=true \
             -F auto_merge=false \
             -F required_contexts[])
 
