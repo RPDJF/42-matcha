@@ -16,6 +16,7 @@ jobs:
   backend-format-tests:
     name: Backend Format Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 2
 
     defaults:
       run:
@@ -39,6 +40,7 @@ jobs:
   backend-unit-tests:
     name: Backend Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 3
 
     defaults:
       run:
@@ -55,13 +57,13 @@ jobs:
         uses: getong/mariadb-action@v1.11
         with:
           mysql database: "matcha_tests"
-          mysql root password: ${{ secrets.MARIADB_USER_PASSWORD }}
+          mysql root password: "${{ secrets.MARIADB_USER_PASSWORD }}"
 
       - name: Run Test Suite
         run: cargo test --all-features
         env:
           MARIADB_USER_NAME: "root"
-          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
           MARIADB_ADDRESS_NAME: "localhost"
           MARIADB_PORT_NUMBER: "3306"
           MARIADB_DATABASE_NAME: "matcha"

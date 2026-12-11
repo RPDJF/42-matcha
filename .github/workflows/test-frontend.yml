@@ -16,6 +16,7 @@ jobs:
   frontend-format-tests:
     name: Frontend Format Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 2
 
     defaults:
       run:
@@ -41,6 +42,7 @@ jobs:
   frontend-unit-tests:
     name: Frontend Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 2
 
     defaults:
       run:
