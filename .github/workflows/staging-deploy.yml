@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   changes:
-    name: staging-deploy - Detect MR Changes
+    name: Detect MR Changes
     if: github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42'
     runs-on: ubuntu-latest
     outputs:
@@ -74,7 +74,7 @@ jobs:
           fi
 
   build-frontend:
-    name: staging-deploy - Build Local Frontend Image (MR)
+    name: Build Local Frontend Image (MR)
     needs: changes
     if: |
       (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
@@ -92,7 +92,7 @@ jobs:
             ./matcha-frontend
 
   build-backend:
-    name: staging-deploy - Build Local Backend Image (MR)
+    name: Build Local Backend Image (MR)
     needs: changes
     if: |
       (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
@@ -110,7 +110,7 @@ jobs:
             ./matcha-backend
 
   build-db:
-    name: staging-deploy - Build Local DB Image (MR)
+    name: Build Local DB Image (MR)
     needs: changes
     if: |
       (github.event.pull_request.user.login == 'rpdjf' || github.event.pull_request.user.login == 'fclivaz42') &&
@@ -128,7 +128,7 @@ jobs:
             ./matcha-db
 
   prepare-compose:
-    name: staging-deploy - Prepare Staging Compose & Infomaniak DNS
+    name: Prepare Staging Compose & Infomaniak DNS
     needs:
       - changes
       - build-frontend
@@ -294,7 +294,7 @@ jobs:
           echo "lock_file=${LOCK_FILE}" >> "$GITHUB_OUTPUT"
 
   deploy-staging:
-    name: staging-deploy - Deploy Staging Containers
+    name: Deploy Staging Containers
     needs:
       - changes
       - prepare-compose
