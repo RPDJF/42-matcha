@@ -5,8 +5,6 @@ on:
     types: [opened, reopened]
 
   push:
-    paths:
-      - "matcha-frontend/**"
 
 concurrency:
   group: frontend-tests-${{ github.event.pull_request.number || github.ref }}
