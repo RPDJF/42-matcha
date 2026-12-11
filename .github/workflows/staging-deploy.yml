@@ -402,7 +402,7 @@ jobs:
             !skip { print }
           ' <<< "$CURRENT_BODY" | sed '/./,$!d')
 
-          BANNER=$(printf "<!-- staging-banner-start -->\n> 🚀 **Staging is available here:** [%s](%s)\n<!-- staging-banner-end -->" "$STAGING_URL" "$STAGING_URL")
+          BANNER=$(printf "<!-- staging-banner-start -->\n> 🚀 **Staging is available here:** [%s](%s)\n> ℹ️ To tear down this staging environment, close or merge this MR/PR.\n<!-- staging-banner-end -->" "$STAGING_URL" "$STAGING_URL")
 
           if [[ -n "$CLEAN_BODY" ]]; then
             NEW_BODY="${BANNER}"$'\n\n'"${CLEAN_BODY}"
