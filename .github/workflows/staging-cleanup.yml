@@ -1,4 +1,4 @@
-name: Cleanup Matcha Staging
+name: Staging Cleanup
 
 on:
   pull_request:
