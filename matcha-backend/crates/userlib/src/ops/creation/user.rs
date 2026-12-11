@@ -12,11 +12,10 @@
 
 use core::str;
 
-use crate::{
-	caches::UserCache,
-	errors::{FromUserlibErrors, GenericUserErrors},
-	models::{ApiReqUser, ApiRespBasicUser, BasicUser, repo::BasicUserRepo},
-};
+use crate::caches::UserCache;
+use crate::errors::{FromUserlibErrors, GenericUserErrors};
+use crate::models::repo::BasicUserRepo;
+use crate::models::{ApiReqUser, ApiRespBasicUser, BasicUser};
 use datacache::Seconds;
 use error_details::ErrorDetails;
 use rand::RngExt;

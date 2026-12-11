@@ -16,7 +16,8 @@ mod routes;
 use axum::Router;
 use database::{Db, EnvVars};
 use std::error::Error;
-use tokio::signal::{self, unix::SignalKind};
+use tokio::signal::unix::SignalKind;
+use tokio::signal::{self};
 use userlib::caches::{UserCache, create_cache};
 
 use crate::globals::WebApiState;
