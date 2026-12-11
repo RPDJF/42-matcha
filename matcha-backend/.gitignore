@@ -2,7 +2,6 @@
 **/target
 *.sqlite
 *.db
-cookies.txt
 
 # Temporary, we will un-ignore it later.
 Cargo.lock
