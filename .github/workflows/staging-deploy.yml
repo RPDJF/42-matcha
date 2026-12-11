@@ -3,10 +3,6 @@ name: Staging Deploy
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
-      - "matcha-frontend/**"
-      - "matcha-backend/**"
-      - "matcha-db/**"
 
 concurrency:
   group: matcha-staging-mr-${{ github.event.pull_request.number }}

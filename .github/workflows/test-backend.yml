@@ -1,11 +1,18 @@
 name: Backend Test Suite
 
 on:
+  pull_request:
+    branches-ignore:
+      - main
   push:
     branches-ignore:
       - main
     paths:
       - "matcha-backend/**"
+
+concurrency:
+  group: backend-tests-${{ github.event.pull_request.number || github.head_ref || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   backend-format-tests:
@@ -23,7 +30,10 @@ jobs:
       - name: Setup Nightly Rust
         uses: dtolnay/rust-toolchain@nightly
         with:
-          components: clippy
+          components: clippy,rustfmt
+
+      - name: Run Format check
+        run: cargo fmt --check
 
       - name: Run Linter check
         run: cargo clippy
@@ -43,7 +53,8 @@ jobs:
       - name: Setup Nightly Rust
         uses: dtolnay/rust-toolchain@nightly
 
-      - uses: getong/mariadb-action@v1.11
+      - name: Start MariaDB
+        uses: getong/mariadb-action@v1.11
         with:
           mysql database: "matcha_tests"
           mysql root password: ${{ secrets.MARIADB_USER_PASSWORD }}
@@ -55,4 +66,4 @@ jobs:
           MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
           MARIADB_ADDRESS_NAME: "localhost"
           MARIADB_PORT_NUMBER: "3306"
-          MARIADB_DATABASE_NAME: "matcha"
+          MARIADB_DATABASE_NAME: "matcha_tests"
