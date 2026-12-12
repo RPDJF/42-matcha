@@ -5,12 +5,10 @@ on:
     types: [opened, reopened]
 
   push:
-    paths:
-      - "matcha-frontend/**"
 
 concurrency:
   group: frontend-tests-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   frontend-format-tests:
