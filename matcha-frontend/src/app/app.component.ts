@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, ElementRef, inject, viewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { Store } from '@ngxs/store';
+import { map, mergeMap, of } from 'rxjs';
 import { SidemenuComponent } from './components/sidemenu/sidemenu.component';
 import { UserState } from './core/stores/user/user.state';
 
@@ -12,10 +14,22 @@ import { UserState } from './core/stores/user/user.state';
 export class AppComponent implements AfterViewInit {
   readonly #store = inject(Store);
   readonly #elementRef = inject(ElementRef);
+  readonly #activatedRoute = inject(ActivatedRoute);
 
   readonly sidemenuComponentRef = viewChild(SidemenuComponent);
 
-  readonly userIsProfileComplete = this.#store.selectSignal(UserState.isProfileComplete);
+  readonly userIsProfileComplete = toSignal(
+    this.#store.select(UserState.isProfileComplete).pipe(
+      mergeMap((isProfileComplete) => {
+        if (isProfileComplete) return of(isProfileComplete);
+
+        return this.#activatedRoute.queryParamMap.pipe(
+          map((paramMap) => paramMap.get('debug') === 'true'),
+        );
+      }),
+    ),
+    { initialValue: false },
+  );
 
   #touchStartY: number = 0;
 

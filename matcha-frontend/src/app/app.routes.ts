@@ -2,11 +2,12 @@ import { Routes } from '@angular/router';
 import { appGuard } from './app.component.guard';
 import { LoginComponent } from './pages/authentification/login/login.component';
 import { RegisterComponent } from './pages/authentification/register/register.component';
+import { ValidateComponent } from './pages/authentification/validate/validate.component';
 import { ChatsComponent } from './pages/chats/chats.component';
 import { DiscoverComponent } from './pages/discover/discover.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding-component';
-import { ValidateComponent } from './pages/authentification/validate/validate.component';
+import { SettingsComponent } from './pages/settings/settings.component';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,10 @@ export const routes: Routes = [
       {
         path: 'onboarding',
         component: OnboardingComponent,
+      },
+      {
+        path: 'settings',
+        component: SettingsComponent,
       },
     ],
   },
