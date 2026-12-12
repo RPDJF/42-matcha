@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 22:49:32 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:13:24 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,13 +67,15 @@ impl BasicUser
 		Self::valid_email(&api_user.email_address)?;
 		let pw: &String = Self::valid_password(&api_user.password)?;
 		let enc_pw: String = Self::encrypt_password(pw)?;
-
-		Ok(Self {
-			email_address: api_user.email_address,
-			password: enc_pw,
-			birth_date: api_user.birth_date,
-			uuid: Uuid::new_v4(),
-		})
+		match api_user.birth_date {
+			Some(v) => Ok(Self {
+				email_address: api_user.email_address,
+				password: enc_pw,
+				birth_date: v,
+				uuid: Uuid::new_v4(),
+			}),
+			None => Err(GenericUserErrors::BirthDateMissing),
+		}
 	}
 
 	/// Validates the email address.

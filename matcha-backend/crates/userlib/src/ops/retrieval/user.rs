@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 20:12:55 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 22:38:06 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:14:17 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ use crate::caches::UserCache;
 use crate::creation::insert_into_hashmap;
 use crate::errors::{FromUserlibErrors, GenericUserErrors};
 use crate::models::repo::BasicUserRepo;
-use crate::models::{ApiLogUser, ApiRespBasicUser, BasicUser};
+use crate::models::{ApiReqUser, BasicUser};
 
 /// # Errors
 /// SHUT UP
@@ -61,7 +61,7 @@ pub async fn get_user_by_id(
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
 pub async fn log_user_in(
-	logging_user: &ApiLogUser,
+	logging_user: &ApiReqUser,
 	datacache: &UserCache,
 	db: &impl BasicUserRepo,
 	session_id: &str,

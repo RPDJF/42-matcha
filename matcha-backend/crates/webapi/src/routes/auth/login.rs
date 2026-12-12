@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:30:10 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 22:30:22 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:15:01 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
-use userlib::creation::generate_new_user;
-use userlib::errors::GenericUserErrors;
-use userlib::models::{ApiLogUser, ApiReqUser};
+use userlib::models::ApiReqUser;
 use userlib::retrieval::log_user_in;
 
 /// Logs a user in.
@@ -28,7 +26,7 @@ use userlib::retrieval::log_user_in;
 pub async fn login(
 	State(state): State<WebApiState>,
 	jar: CookieJar,
-	Json(payload): Json<ApiLogUser>,
+	Json(payload): Json<ApiReqUser>,
 ) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
 {
 	let id = jar.get(SESSION_ID).map_or_else(

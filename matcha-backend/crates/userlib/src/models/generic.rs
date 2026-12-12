@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 23:30:01 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 22:47:50 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:10:41 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,22 +22,8 @@ pub struct ApiReqUser
 	/// The user's encrypted password.
 	pub password: String,
 	/// The user's birth date.
-	pub birth_date: u64,
-}
-
-// TODO: de-dupe this please with the thing above
-// also use that
-// #[serde(skip_serializing_if = "Option::is_none")]
-
-/// Represents a basic, freshly recieved user.
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ApiLogUser
-{
-	/// The user's email address.
-	pub email_address: String,
-	/// The user's encrypted password.
-	pub password: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub birth_date: Option<u64>,
 }
 
 /// Represents a user who has been freshly created but stripped of private data.

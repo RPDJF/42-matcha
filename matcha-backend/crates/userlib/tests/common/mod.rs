@@ -16,7 +16,7 @@ pub async fn send_to_userlib(
 	let i = ApiReqUser {
 		email_address: String::from(email),
 		password: String::from(password),
-		birth_date: 12,
+		birth_date: Some(12),
 	};
 	generate_new_user(i, datacache, db, session_id).await
 }

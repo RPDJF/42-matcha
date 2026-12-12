@@ -1,7 +1,7 @@
 use database::{Db, DbEnvVars};
 use userlib::caches::UserCache;
 use userlib::creation::validate_new_user;
-use userlib::models::ApiLogUser;
+use userlib::models::ApiReqUser;
 use userlib::retrieval::{get_user_by_id, get_user_by_mail, log_user_in};
 
 mod common;
@@ -119,9 +119,10 @@ async fn log_in() -> Result<(), String>
 		.await
 		.map_err(|e| format!("Cache retrieval failed: {}", e.error_code()))?;
 
-	let f = ApiLogUser {
+	let f = ApiReqUser {
 		email_address: user.email_address,
 		password: correct_pw.to_owned(),
+		birth_date: None,
 	};
 
 	let got_user = log_user_in(&f, &cache, &db, id)
