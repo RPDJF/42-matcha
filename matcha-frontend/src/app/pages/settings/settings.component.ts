@@ -6,6 +6,7 @@ import { Store } from '@ngxs/store';
 import { finalize, map } from 'rxjs';
 import { LayoutHeaderComponent } from '../../components/layout/layout-header/layout-header.component';
 import { PaperComponent } from '../../components/paper/paper.component';
+import { PaperButtonComponent } from '../../components/paper/views/paper-button/paper-button.component';
 import { MapCoordinates } from '../../components/wrappers/leaflet-map/leaflet-map.component';
 import { RESEARCH_FILTERS_LIMITS } from '../../core/consts/researchFiltersLimits.consts';
 import { I18nPipe } from '../../core/pipes/i18n/i18n.pipe';
@@ -14,7 +15,7 @@ import { BaseUser, UserOnboardingUpdateProp } from '../../core/stores/user/user.
 
 @Component({
   selector: 'app-settings',
-  imports: [LayoutHeaderComponent, I18nPipe, PaperComponent],
+  imports: [LayoutHeaderComponent, I18nPipe, PaperComponent, PaperButtonComponent],
   templateUrl: './settings.component.html',
   host: {
     class: 'h-full',

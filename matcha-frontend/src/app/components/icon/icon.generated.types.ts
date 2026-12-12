@@ -23,5 +23,6 @@ export type IconType =
   | 'icon-spinner'
   | 'icon-star'
   | 'icon-star-full'
+  | 'icon-sun'
   | 'icon-user'
   | 'icon-user-add';

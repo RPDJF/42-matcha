@@ -5,9 +5,33 @@
     [subtitle]="('Gérez votre compte et préférences' | i18n)()"
   />
 
-  <app-paper>
-    <p>cc</p>
-    <p>cc</p>
-    <p>cc</p>
+  <app-paper class="mx-auto w-full max-w-208" [title]="('Apparence' | i18n)()">
+    <app-paper-button
+      iconName="icon-sun"
+      iconTheme="green"
+      [routerLink]="'/discover'"
+      [title]="('Langue' | i18n)()"
+    />
+    <app-paper-button
+      iconName="icon-user"
+      iconTheme="purple"
+      [routerLink]="'/discover'"
+      [title]="('Thême sombre' | i18n)()"
+    />
+  </app-paper>
+
+  <app-paper class="mx-auto w-full max-w-208" [title]="('Compte' | i18n)()">
+    <app-paper-button
+      iconName="icon-user"
+      iconTheme="red"
+      [routerLink]="'/discover'"
+      [title]="('Modifier mon profil' | i18n)()"
+    />
+    <app-paper-button
+      iconName="icon-shield-secured"
+      iconTheme="blue"
+      [routerLink]="'/discover'"
+      [title]="'Sécurité'"
+    />
   </app-paper>
 </div>
