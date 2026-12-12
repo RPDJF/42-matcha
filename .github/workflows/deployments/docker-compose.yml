@@ -1,0 +1,53 @@
+services:
+  matcha-database:
+    image: rpdjf/matcha-db:latest
+    container_name: matcha-db
+    environment:
+      - TZ=Europe/Zurich
+    networks:
+      - matcha-net
+    volumes:
+      - /mnt/raid6/docker/data/matcha/matcha-db/mysql:/var/lib/mysql
+    env_file: ./.secrets/matcha/.env
+    restart: always
+
+  matcha-backend:
+    image: rpdjf/matcha-backend:latest
+    container_name: matcha-backend
+    environment:
+      - TZ=Europe/Zurich
+    networks:
+      - matcha-net
+    env_file: ./.secrets/matcha/.env
+    restart: always
+
+    labels:
+      - "com.centurylinklabs.watchtower.stop-signal=SIGHUP"
+      - "traefik.enable=true"
+      - "traefik.http.routers.matcha-backend.rule=Host(`adopte-ton-dev.ruinfo.dev`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.matcha-backend.priority=100"
+      - "traefik.http.routers.matcha-backend.entrypoints=websecure"
+      - "traefik.http.routers.matcha-backend.tls=true"
+      - "traefik.http.routers.matcha-backend.tls.certresolver=myresolver"
+
+  matcha-frontend:
+    image: rpdjf/matcha-frontend:latest
+    container_name: matcha-frontend
+    environment:
+      - TZ=Europe/Zurich
+    networks:
+      - matcha-net
+    restart: always
+    labels:
+      - "com.centurylinklabs.watchtower.stop-signal=SIGHUP"
+      - "traefik.enable=true"
+      - "traefik.http.routers.matcha-frontend.rule=Host(`adopte-ton-dev.ruinfo.dev`)"
+      - "traefik.http.routers.matcha-frontend.priority=1"
+      - "traefik.http.routers.matcha-frontend.entrypoints=websecure"
+      - "traefik.http.routers.matcha-frontend.tls=true"
+      - "traefik.http.routers.matcha-frontend.tls.certresolver=myresolver"
+
+networks:
+  matcha-net:
+    name: matcha-net
+    driver: bridge

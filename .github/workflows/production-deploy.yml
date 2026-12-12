@@ -100,6 +100,20 @@ jobs:
     runs-on: [self-hosted, linux, x64, big-nas-x]
 
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync docker-compose.yml to /deploy/matcha.docker-compose.yml
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SRC="${GITHUB_WORKSPACE}/.github/workflows/deployments/docker-compose.yml"
+          DST="/deploy/matcha.docker-compose.yml"
+
+          mkdir -p "$(dirname "$DST")"
+          touch "$DST"
+          cat "$SRC" > "$DST"
+
       - name: Create GitHub deployment
         id: deployment
         env:
