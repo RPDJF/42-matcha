@@ -6,10 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 03:07:29 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 18:23:51 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+mod auth;
 mod env;
 mod errors;
 mod globals;

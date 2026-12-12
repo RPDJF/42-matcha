@@ -6,19 +6,17 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/08 19:59:28 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 20:06:52 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+use crate::auth::{Origin, Session, create_cookie};
 use crate::errors::ErrorTypes::UserLibErrors;
 use crate::globals::{HTTPResponse, OtpCode, SESSION_ID};
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
-use axum_extra::extract::cookie::{Cookie, SameSite};
-use rand::distr::{Alphanumeric, SampleString};
-use time::Duration;
 use userlib::creation::generate_new_user;
 use userlib::errors::GenericUserErrors;
 use userlib::models::ApiReqUser;
@@ -39,19 +37,13 @@ pub async fn register(
 ) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
 {
 	let id = jar.get(SESSION_ID).map_or_else(
-		|| Alphanumeric.sample_string(&mut rand::rng(), 32),
+		|| Session::new(Origin::Register).to_string(),
 		|cookie| cookie.value().to_owned(),
 	);
 
 	match generate_new_user(payload, &state.cache, &state.db, &id).await {
 		Ok(val) => {
-			let cookie = Cookie::build((SESSION_ID, id))
-				.http_only(true)
-				.secure(!cfg!(debug_assertions))
-				.same_site(SameSite::Lax)
-				.path("/")
-				.max_age(Duration::minutes(5))
-				.build();
+			let cookie = create_cookie(SESSION_ID, id);
 			(
 				StatusCode::ACCEPTED,
 				jar.add(cookie),

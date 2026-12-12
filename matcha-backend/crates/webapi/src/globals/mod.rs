@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:02:08 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:19:58 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 21:02:59 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,8 +17,8 @@ use serde::{Deserialize, Serialize};
 mod httpresponse;
 mod statics;
 
-pub use httpresponse::{HTTPResponse, ResponseData};
-pub use statics::{API_V1, SECONDS, SECRET, SESSION_ID};
+pub use httpresponse::HTTPResponse;
+pub use statics::{API_V1, SECONDS, SESSION_ID};
 use userlib::caches::UserCache;
 
 /// Temporary. Will get deleted later.
@@ -33,9 +33,9 @@ pub struct OtpCode
 pub struct Claims<T: Clone>
 {
 	// Expires at
-	pub exp: u64,
+	pub exp: usize,
 	// Issued at
-	pub iat: u64,
+	pub iat: usize,
 	// Issued by
 	pub iss: String,
 	// Subject (EG. User ID, whatever the JWT refers to)
