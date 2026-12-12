@@ -6,17 +6,16 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/06 18:51:46 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 22:03:28 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use core::str;
 
-use crate::{
-	caches::UserCache,
-	errors::{FromUserlibErrors, GenericUserErrors},
-	models::{ApiReqUser, ApiRespBasicUser, BasicUser, repo::BasicUserRepo},
-};
+use crate::caches::UserCache;
+use crate::errors::{FromUserlibErrors, GenericUserErrors};
+use crate::models::repo::BasicUserRepo;
+use crate::models::{ApiReqUser, ApiRespBasicUser, BasicUser};
 use datacache::Seconds;
 use error_details::ErrorDetails;
 use rand::RngExt;
@@ -30,7 +29,7 @@ static ASCII_ZERO: u8 = 48;
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-fn insert_into_hashmap(
+pub fn insert_into_hashmap(
 	new_user: BasicUser,
 	datacache: &UserCache,
 	session_id: &str,

@@ -11,7 +11,8 @@
 /* ************************************************************************** */
 
 use std::time::SystemTime;
-use time::{OffsetDateTime, macros::format_description};
+use time::OffsetDateTime;
+use time::macros::format_description;
 
 #[inline]
 pub fn timestamp() -> String

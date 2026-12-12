@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 16:19:57 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/09 18:38:46 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:11:47 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ pub enum GenericUserErrors
 	PasswordError(Vec<ValidatorError>),
 	#[error("Invalid password.")]
 	PasswordInvalid,
+	#[error("Missing birth date.")]
+	BirthDateMissing,
 	#[error("Empty password submitted.")]
 	PasswordEmpty,
 	#[error("Password must be at least 8 characters long.")]
