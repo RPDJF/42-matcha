@@ -30,11 +30,11 @@ jobs:
         with:
           components: clippy, rustfmt
 
-      - name: Run Linter check
-        run: cargo clippy
-
       - name: Run Formatter check
         run: cargo fmt --check
+
+      - name: Run Linter check
+        run: cargo clippy
 
   backend-unit-tests:
     name: Backend Unit Tests
