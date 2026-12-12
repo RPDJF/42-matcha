@@ -6,22 +6,23 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/11 21:07:46 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 03:07:29 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+mod env;
 mod errors;
 mod globals;
 mod logging;
 mod routes;
 use axum::{Router, middleware::from_fn};
-use database::{Db, EnvVars};
+use database::{Db, DbEnvVars};
 use logger::Logger;
 use std::{error::Error, net::SocketAddr};
 use tokio::signal::{self, unix::SignalKind};
 use userlib::caches::{UserCache, create_cache};
 
-use crate::{globals::WebApiState, logging::verbose_logger};
+use crate::{env::WebApiEnvVars, globals::WebApiState, logging::verbose_logger};
 
 /// Installs the SIGINT and SIGTERM signal listeners.
 /// We allow `.expect()` to be used becuase if we can't listen for SIGTERM we
@@ -51,15 +52,18 @@ async fn main() -> Result<(), Box<dyn Error>>
 {
 	Logger::info("STARTUP", &String::from("Starting matcha backend!"));
 
-	let env = EnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+	let dbenv = DbEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+	let apienv = WebApiEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+
 	let str = format!(
 		"mysql://{}:{}@{}:{}/{}",
-		env.db_user_name(),
-		env.db_password(),
-		env.db_address(),
-		env.db_port_number(),
-		env.db_database_name()
+		dbenv.db_user_name(),
+		dbenv.db_password(),
+		dbenv.db_address(),
+		dbenv.db_port_number(),
+		dbenv.db_database_name()
 	);
+
 	let database = Db::new(&str)
 		.await
 		.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
@@ -83,14 +87,22 @@ async fn main() -> Result<(), Box<dyn Error>>
 	Logger::info("STARTUP", &String::from("Registered backend routes."));
 
 	//TODO: Make this env variable!
-	let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
-		.await
-		.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+	let listener = tokio::net::TcpListener::bind(format!(
+		"{}:{}",
+		apienv.api_address(),
+		apienv.api_port_number()
+	))
+	.await
+	.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 
 	//TODO: ...and log it here.
 	Logger::info(
 		"STARTUP",
-		&String::from("Bound to listener on 0.0.0.0:3000. Waiting for connections..."),
+		&format!(
+			"Bound to listener on {}:{} Waiting for connections...",
+			apienv.api_address(),
+			apienv.api_port_number()
+		),
 	);
 
 	axum::serve(listener, app)

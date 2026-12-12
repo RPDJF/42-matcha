@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 19:50:48 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/07 19:51:21 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 03:12:08 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ static DB_PORTNBR: &str = "MARIADB_PORT_NUMBER";
 static DB_DATANAM: &str = "MARIADB_DATABASE_NAME";
 
 #[derive(Clone)]
-pub struct EnvVars
+pub struct DbEnvVars
 {
 	user: String,
 	pass: String,
@@ -26,10 +26,14 @@ pub struct EnvVars
 	data: String,
 }
 
-impl EnvVars
+impl DbEnvVars
 {
+	/// Creates a new struct containing the database variables defined above,
+	/// required to run the backend.
+	/// # Result
+	/// A fully populated `DbEnvVars` from environment.
 	/// # Errors
-	/// SHUT UP
+	/// A String to display the missing environment variable, if any.
 	pub fn new() -> Result<Self, String>
 	{
 		Ok(Self {
