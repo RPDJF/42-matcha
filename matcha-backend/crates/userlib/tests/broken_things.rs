@@ -1,10 +1,8 @@
 use database::{Db, DbEnvVars};
-use userlib::{
-	caches::{self},
-	creation::{self, validate_new_user},
-	errors::GenericUserErrors::InternalError,
-	models::ApiReqUser,
-};
+use userlib::caches::{self};
+use userlib::creation::{self, validate_new_user};
+use userlib::errors::GenericUserErrors::InternalError;
+use userlib::models::ApiReqUser;
 
 mod common;
 

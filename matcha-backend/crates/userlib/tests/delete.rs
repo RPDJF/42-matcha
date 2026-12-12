@@ -1,5 +1,6 @@
 use database::{Db, DbEnvVars};
-use userlib::{caches::UserCache, creation::validate_new_user};
+use userlib::caches::UserCache;
+use userlib::creation::validate_new_user;
 
 mod common;
 use common::send_to_userlib;

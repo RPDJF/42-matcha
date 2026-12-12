@@ -13,10 +13,8 @@
 use async_trait;
 use uuid::Uuid;
 
-use crate::{
-	errors::GenericUserErrors,
-	models::{BasicUser, PartialUser},
-};
+use crate::errors::GenericUserErrors;
+use crate::models::{BasicUser, PartialUser};
 
 #[async_trait::async_trait]
 pub trait BasicUserRepo: Send + Sync
