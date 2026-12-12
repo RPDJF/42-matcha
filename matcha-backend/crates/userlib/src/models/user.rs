@@ -6,13 +6,14 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:18:59 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 22:49:32 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use crate::errors::GenericUserErrors::{self, InternalError};
 use crate::models::generic::ApiReqUser;
-use argon2::{Algorithm, Argon2, Params, PasswordHasher, Version};
+use argon2::password_hash::Error;
+use argon2::{Algorithm, Argon2, Params, PasswordHash, PasswordHasher, PasswordVerifier, Version};
 use email_address::EmailAddress;
 use error_details::ValidatorError;
 use regex::regex;
@@ -97,15 +98,7 @@ impl BasicUser
 	/// Returns a `GenericUserErrors` enum defining what went wrong.
 	fn encrypt_password(pw: &str) -> Result<String, GenericUserErrors>
 	{
-		let argon2 = Argon2::new_with_secret(
-			SECRET.as_bytes(),
-			Algorithm::Argon2id,
-			Version::V0x13,
-			Params::new(256 * 1024, 1, 8, None).map_err(|_e| InternalError)?,
-		)
-		.map_err(|_e| InternalError)?;
-
-		argon2
+		Self::argon_creator()?
 			.hash_password(&pw.bytes().collect::<Vec<u8>>())
 			.map_or(Err(GenericUserErrors::InternalError), |pw| {
 				Ok(pw.to_string())
@@ -122,6 +115,22 @@ impl BasicUser
 		let valid_pw: &String = Self::valid_password(new_password)?;
 		self.password = Self::encrypt_password(valid_pw)?;
 		Ok(())
+	}
+
+	/// Checks if the provided password matches the one set by the user.
+	/// # Returns
+	/// Nothing.
+	/// # Errors
+	/// Returns a `GenericUserErrors` enum defining what went wrong.
+	pub fn check_password(&self, password: &str) -> Result<(), GenericUserErrors>
+	{
+		let hashed_pass = PasswordHash::new(&self.password).map_err(|_e| InternalError)?;
+		Self::argon_creator()?
+			.verify_password(password.as_ref(), &hashed_pass)
+			.map_err(|val| match val {
+				Error::PasswordInvalid => GenericUserErrors::PasswordInvalid,
+				_ => InternalError,
+			})
 	}
 
 	/// Checks if the users password is valid. The conditions are the following:
@@ -198,6 +207,22 @@ impl BasicUser
 		} else {
 			Err(GenericUserErrors::PasswordError(resp))
 		}
+	}
+
+	/// Creates an Argon2id object with preset settings.
+	/// # Returns
+	/// Nothing.
+	/// # Errors
+	/// Returns a `GenericUserErrors` enum defining what went wrong.
+	fn argon_creator() -> Result<Argon2<'static>, GenericUserErrors>
+	{
+		Argon2::new_with_secret(
+			SECRET.as_bytes(),
+			Algorithm::Argon2id,
+			Version::V0x13,
+			Params::new(256 * 1024, 1, 8, None).map_err(|_e| InternalError)?,
+		)
+		.map_err(|_e| InternalError)
 	}
 
 	/// Validates and changes the user's email.

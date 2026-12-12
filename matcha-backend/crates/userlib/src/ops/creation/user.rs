@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 18:16:34 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 22:03:28 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ static ASCII_ZERO: u8 = 48;
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-fn insert_into_hashmap(
+pub fn insert_into_hashmap(
 	new_user: BasicUser,
 	datacache: &UserCache,
 	session_id: &str,

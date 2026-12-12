@@ -6,16 +6,21 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:30:10 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 21:46:51 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 22:30:22 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+use crate::auth::{Origin, Session, create_cookie};
+use crate::errors::ErrorTypes::UserLibErrors;
+use crate::globals::{HTTPResponse, OtpCode, SESSION_ID, WebApiState};
 use axum::Json;
 use axum::extract::State;
+use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
-use userlib::models::ApiReqUser;
-
-use crate::globals::{HTTPResponse, OtpCode, WebApiState};
+use userlib::creation::generate_new_user;
+use userlib::errors::GenericUserErrors;
+use userlib::models::{ApiLogUser, ApiReqUser};
+use userlib::retrieval::log_user_in;
 
 /// Logs a user in.
 /// Returns a JWT if the login is successful.
@@ -23,7 +28,27 @@ use crate::globals::{HTTPResponse, OtpCode, WebApiState};
 pub async fn login(
 	State(state): State<WebApiState>,
 	jar: CookieJar,
-	Json(payload): Json<ApiReqUser>,
-) -> Json<HTTPResponse<'static, OtpCode>>
+	Json(payload): Json<ApiLogUser>,
+) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
 {
+	let id = jar.get(SESSION_ID).map_or_else(
+		|| Session::new(Origin::Login).to_string(),
+		|cookie| cookie.value().to_owned(),
+	);
+
+	match log_user_in(&payload, &state.cache, &state.db, &id).await {
+		Ok(val) => {
+			let cookie = create_cookie(SESSION_ID, id);
+			(
+				StatusCode::ACCEPTED,
+				jar.add(cookie),
+				Json(HTTPResponse::new(OtpCode { otp_code: val }, "login")),
+			)
+		}
+		Err(error) => (
+			StatusCode::UNAUTHORIZED,
+			jar,
+			Json(HTTPResponse::err(UserLibErrors(error))),
+		),
+	}
 }
