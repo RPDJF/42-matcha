@@ -2,9 +2,10 @@ name: Backend Test Suite
 
 on:
   pull_request:
-    types: [opened, reopened]
-
+    types: [opened, reopened, synchronize]
   push:
+    branches:
+      - main
 
 concurrency:
   group: backend-tests-${{ github.event.pull_request.number || github.head_ref || github.ref_name }}
