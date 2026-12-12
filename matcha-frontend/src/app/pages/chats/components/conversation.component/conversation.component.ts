@@ -88,6 +88,8 @@ export class ConversationComponent implements OnDestroy {
     this.#store.dispatch(new SidemenuShowMobile());
   }
 
+  // TODO: fix date firefox
+
   #messagesScrollBottom() {
     const messagesContainerRef = this.messagesContainerRef();
 
