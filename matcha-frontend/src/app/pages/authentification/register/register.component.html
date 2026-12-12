@@ -13,7 +13,9 @@
     <div class="flex w-full flex-col items-center gap-4">
       <form class="w-full" appFormPrimary (submit)="onSubmit($event)" [disabled]="isLoading()">
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Email' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">{{
+            ('Email' | i18n)()
+          }}</label>
           <input
             class="w-full"
             appInputPrimary
@@ -41,7 +43,9 @@
           }
         </div>
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Mot de passe' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">
+            {{ ('Mot de passe' | i18n)() }}
+          </label>
           <input
             class="w-full"
             appInputPrimary
@@ -102,7 +106,9 @@
           }
         </div>
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Confirmer le mot de passe' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">
+            {{ ('Confirmer le mot de passe' | i18n)() }}
+          </label>
           <input
             class="w-full"
             appInputPrimary
@@ -128,7 +134,9 @@
         </div>
 
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Date de naissance' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">
+            {{ ('Date de naissance' | i18n)() }}
+          </label>
           <input
             class="w-full"
             appInputPrimary
@@ -158,7 +166,7 @@
             }
           }
 
-          <label class="text-xs text-gray-500">{{
+          <label class="dark:text-frappe-subtext-1 text-xs text-gray-500">{{
             ('Vous devez avoir 18 ans ou plus' | i18n)()
           }}</label>
         </div>

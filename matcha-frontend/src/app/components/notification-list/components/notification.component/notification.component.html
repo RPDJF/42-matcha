@@ -1,6 +1,7 @@
 <div
-  class="flex cursor-pointer items-center justify-between gap-2 px-6 py-4 hover:bg-white/60"
+  class="dark:hover:bg-frappe-surface-2 flex cursor-pointer items-center justify-between gap-2 px-6 py-4 hover:bg-white/60 dark:mx-3 dark:my-1 dark:rounded-xl"
   [class.bg-white/80]="!notification().isRead || notification().view === 'message'"
+  [class.dark:bg-frappe-surface-1]="!notification().isRead || notification().view === 'message'"
 >
   <div class="flex items-center gap-2">
     @if (notification().view === 'notification') {
@@ -45,14 +46,17 @@
       <p [class.font-medium]="notification().isRead" [class.font-semibold]="!notification().isRead">
         {{ notificationTitle() }}
       </p>
-      <p class="text-sm text-gray-500" [class.line-clamp-1]="notification().view === 'message'">
+      <p
+        class="dark:text-frappe-subtext-1 text-sm text-gray-500"
+        [class.line-clamp-1]="notification().view === 'message'"
+      >
         {{ notificationSubtitle() }}
       </p>
     </div>
   </div>
   <div class="flex flex-col gap-2">
     @if (notification().view === 'message') {
-      <p class="text-sm text-nowrap text-gray-500">
+      <p class="dark:text-frappe-subtext-1 text-sm text-nowrap text-gray-500">
         {{ notificationSideText() }}
       </p>
     }

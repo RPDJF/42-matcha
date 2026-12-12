@@ -1,8 +1,8 @@
 @if (title(); as title) {
-  <h3 class="text-frappe-overlay-0 p-2 text-sm">{{ title }}</h3>
+  <h3 class="text-frappe-overlay-0 dark:text-frappe-subtext-1 p-2 text-sm">{{ title }}</h3>
 }
 <div
-  class="[&>*:not(:first-child)]:before:content-[&quot;&quot;] flex flex-col rounded-3xl bg-white shadow-sm [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 [&>*:not(:first-child)]:relative [&>*:not(:first-child)]:before:absolute [&>*:not(:first-child)]:before:inset-x-6 [&>*:not(:first-child)]:before:top-0 [&>*:not(:first-child)]:before:h-px [&>*:not(:first-child)]:before:bg-gray-200"
+  class="[&>*:not(:first-child)]:before:content-[&quot;&quot;] dark:bg-frappe-surface-0 dark:shadow-frappe-crust/40 dark:[&>*:not(:first-child)]:before:bg-frappe-surface-1 flex flex-col rounded-3xl bg-white shadow-sm [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 [&>*:not(:first-child)]:relative [&>*:not(:first-child)]:before:absolute [&>*:not(:first-child)]:before:inset-x-6 [&>*:not(:first-child)]:before:top-0 [&>*:not(:first-child)]:before:h-px [&>*:not(:first-child)]:before:bg-gray-200"
 >
   <ng-content />
 </div>

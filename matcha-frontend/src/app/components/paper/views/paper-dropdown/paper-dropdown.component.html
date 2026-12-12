@@ -6,6 +6,10 @@
       [class.bg-latte-blue/20]="iconTheme() === 'blue'"
       [class.bg-latte-maroon/20]="iconTheme() === 'red'"
       [class.bg-latte-green/20]="iconTheme() === 'green'"
+      [class.dark:bg-frappe-mauve/20]="iconTheme() === 'purple'"
+      [class.dark:bg-frappe-blue/20]="iconTheme() === 'blue'"
+      [class.dark:bg-frappe-maroon/20]="iconTheme() === 'red'"
+      [class.dark:bg-frappe-green/20]="iconTheme() === 'green'"
     >
       <app-icon
         class="size-5"
@@ -14,13 +18,21 @@
         [class.bg-latte-blue]="iconTheme() === 'blue'"
         [class.bg-latte-maroon]="iconTheme() === 'red'"
         [class.bg-latte-green]="iconTheme() === 'green'"
+        [class.dark:bg-frappe-mauve]="iconTheme() === 'purple'"
+        [class.dark:bg-frappe-blue]="iconTheme() === 'blue'"
+        [class.dark:bg-frappe-maroon]="iconTheme() === 'red'"
+        [class.dark:bg-frappe-green]="iconTheme() === 'green'"
       />
     </div>
   }
-  <label [for]="id()" class="group-hover:text-latte-maroon w-full text-left">{{ title() }}</label>
+  <label
+    [for]="id()"
+    class="group-hover:text-latte-maroon dark:group-hover:text-frappe-pink w-full text-left"
+    >{{ title() }}</label
+  >
   <select
     [id]="id()"
-    class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2"
+    class="dark:border-frappe-surface-2 dark:bg-frappe-surface-0 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2"
     (change)="onValueChange($event)"
   >
     @for (option of options(); track option.value) {

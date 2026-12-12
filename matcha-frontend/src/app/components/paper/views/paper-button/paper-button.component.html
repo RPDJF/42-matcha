@@ -10,6 +10,10 @@
         [class.bg-latte-blue/20]="iconTheme === 'blue'"
         [class.bg-latte-maroon/20]="iconTheme === 'red'"
         [class.bg-latte-green/20]="iconTheme === 'green'"
+        [class.dark:bg-frappe-mauve/20]="iconTheme === 'purple'"
+        [class.dark:bg-frappe-blue/20]="iconTheme === 'blue'"
+        [class.dark:bg-frappe-maroon/20]="iconTheme === 'red'"
+        [class.dark:bg-frappe-green/20]="iconTheme === 'green'"
       >
         <app-icon
           class="size-5"
@@ -18,12 +22,18 @@
           [class.bg-latte-blue]="iconTheme === 'blue'"
           [class.bg-latte-maroon]="iconTheme === 'red'"
           [class.bg-latte-green]="iconTheme === 'green'"
+          [class.dark:bg-frappe-mauve]="iconTheme === 'purple'"
+          [class.dark:bg-frappe-blue]="iconTheme === 'blue'"
+          [class.dark:bg-frappe-maroon]="iconTheme === 'red'"
+          [class.dark:bg-frappe-green]="iconTheme === 'green'"
         />
       </div>
     }
   }
   <div class="w-full">
-    <p class="group-hover:text-latte-maroon text-left">{{ title() }}</p>
+    <p class="group-hover:text-latte-maroon dark:group-hover:text-frappe-pink text-left">
+      {{ title() }}
+    </p>
     @if (subtitle(); as subtitle) {
       <p class="text-frappe-overlay-0 text-left text-sm">{{ subtitle }}</p>
     }

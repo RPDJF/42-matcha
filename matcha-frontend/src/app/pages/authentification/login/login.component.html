@@ -13,7 +13,9 @@
     <div class="flex w-full flex-col items-center gap-4">
       <form class="w-full" appFormPrimary (submit)="onSubmit($event)" [disabled]="isLoading()">
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Email' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">{{
+            ('Email' | i18n)()
+          }}</label>
           <input
             class="w-full"
             appInputPrimary
@@ -31,7 +33,9 @@
           />
         </div>
         <div class="flex flex-col gap-2">
-          <label class="text-sm text-gray-600">{{ ('Mot de passe' | i18n)() }}</label>
+          <label class="dark:text-frappe-text text-sm text-gray-600">
+            {{ ('Mot de passe' | i18n)() }}
+          </label>
           <input
             class="w-full"
             appInputPrimary

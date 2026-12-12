@@ -15,7 +15,6 @@ import { FormControl, ReactiveFormsModule, ɵInternalFormsSharedModule } from '@
   selector: 'app-range-selector',
   imports: [ɵInternalFormsSharedModule, ReactiveFormsModule],
   templateUrl: './range-selector.component.html',
-  styleUrl: './range-selector.component.scss',
 })
 export class RangeSelectorComponent implements OnInit {
   readonly inputRangeRefs = viewChildren<ElementRef<HTMLInputElement>>('input');

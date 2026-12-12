@@ -5,6 +5,7 @@ import { provideStore } from '@ngxs/store';
 import french from '../../../assets/i18n/french.json';
 
 import { I18nState } from '../../core/stores/i18n/i18n.state';
+import { ThemeState } from '../../core/stores/theme/theme.state';
 import { SettingsComponent } from './settings.component';
 
 describe('SettingsComponent', () => {
@@ -17,7 +18,11 @@ describe('SettingsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [SettingsComponent],
-      providers: [provideStore([I18nState]), provideRouter([]), provideHttpClientTesting()],
+      providers: [
+        provideStore([I18nState, ThemeState]),
+        provideRouter([]),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SettingsComponent);
@@ -54,5 +59,16 @@ describe('SettingsComponent', () => {
     expect(select.value).toBe('fr');
     expect(localStorage.getItem('lang')).toBe('fr');
     expect(fixture.nativeElement.textContent).toContain('Gérez votre compte et préférences');
+  });
+
+  it('should apply and persist the selected theme', () => {
+    const themeSwitch: HTMLButtonElement =
+      fixture.nativeElement.querySelector('app-paper-switch button');
+
+    themeSwitch.click();
+
+    expect(component.isDarkTheme()).toBe(true);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('darkTheme')).toBe('dark');
   });
 });
