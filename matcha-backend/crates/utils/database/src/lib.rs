@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 18:55:55 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/09 18:55:57 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 03:02:24 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ use tokio::sync::OnceCell;
 mod env;
 mod userlib;
 
-pub use env::EnvVars;
+pub use env::DbEnvVars;
 
 use crate::userlib::Entity;
 

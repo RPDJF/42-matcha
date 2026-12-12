@@ -1,4 +1,4 @@
-use database::{Db, EnvVars};
+use database::{Db, DbEnvVars};
 use userlib::{
 	caches::{self},
 	creation::{self, validate_new_user},
@@ -14,7 +14,7 @@ use common::send_to_userlib;
 async fn double_email() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -58,7 +58,7 @@ async fn double_email() -> Result<(), String>
 async fn bad_emails() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -115,7 +115,7 @@ async fn bad_emails() -> Result<(), String>
 async fn bad_passwords() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
