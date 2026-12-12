@@ -6,11 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 03:02:57 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 03:11:49 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 04:07:42 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-static LISTEN_ADDRESS: &str = "BACKEND_LISTEN_ADDRESS";
+static LISTEN_ADDRESS: &str = "BACKEND_LISTEN_HOST";
 static LISTEN_PORT: &str = "BACKEND_LISTEN_PORT";
 
 #[derive(Clone)]

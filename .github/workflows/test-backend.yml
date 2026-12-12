@@ -50,9 +50,9 @@ jobs:
         image: rpdjf/matcha-db:latest
         env:
           MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
-          MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
+          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
           MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}_tests
-          MARIADB_PORT_NUMBER: 3306
+          BACKEND_DATABASE_PORT: 3306
 
         ports:
           - 3306:3306
@@ -68,9 +68,9 @@ jobs:
         run: cargo test --all-features
         env:
           MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
-          MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
+          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
           MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}
-          MARIADB_PORT_NUMBER: 3306
-          MARIADB_ADDRESS_NAME: "localhost"
+          BACKEND_DATABASE_PORT: 3306
+          BACKEND_DATABASE_HOST: "localhost"
           BACKEND_LISTEN_ADDRESS: "0.0.0.0"
-          BACKEND_LISTEN_PORT: "3000"
+          BACKEND_LISTEN_PORT: 3000
