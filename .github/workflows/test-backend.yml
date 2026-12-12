@@ -49,7 +49,7 @@ jobs:
         image: rpdjf/matcha-db:latest
         env:
           MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
-          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
           MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
           MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}_tests
 
