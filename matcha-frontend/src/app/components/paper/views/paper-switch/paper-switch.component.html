@@ -1,0 +1,47 @@
+<button
+  class="group flex min-h-18 w-full cursor-pointer items-center gap-x-4 px-6 py-2"
+  (click)="onSwitchToggle($event)"
+>
+  @if (iconName(); as iconName) {
+    @if (iconTheme(); as iconTheme) {
+      <div
+        class="m-0 flex aspect-square items-center justify-center rounded-xl p-2"
+        [class.bg-latte-mauve/20]="iconTheme === 'purple'"
+        [class.bg-latte-blue/20]="iconTheme === 'blue'"
+        [class.bg-latte-maroon/20]="iconTheme === 'red'"
+        [class.bg-latte-green/20]="iconTheme === 'green'"
+      >
+        <app-icon
+          class="size-5"
+          [name]="iconName"
+          [class.bg-latte-mauve]="iconTheme === 'purple'"
+          [class.bg-latte-blue]="iconTheme === 'blue'"
+          [class.bg-latte-maroon]="iconTheme === 'red'"
+          [class.bg-latte-green]="iconTheme === 'green'"
+        />
+      </div>
+    }
+  }
+  <div class="w-full">
+    <p class="group-hover:text-latte-maroon text-left">{{ title() }}</p>
+    @if (subtitle(); as subtitle) {
+      <p class="text-frappe-overlay-0 text-left text-sm">{{ subtitle }}</p>
+    }
+  </div>
+  <label class="relative inline-flex cursor-pointer items-center gap-3 text-gray-900">
+    <input type="checkbox" class="sr-only" (change)="onSwitchChange($event)" />
+    <div
+      class="h-7 w-12 rounded-full"
+      [class.transition-colors]="isRendered()"
+      [class.transition-duration-200]="isRendered()"
+      [class.bg-slate-300]="!isCheckedSignal()"
+      [class.bg-indigo-600]="isCheckedSignal()"
+    ></div>
+    <span
+      class="dot absolute top-1 left-1 h-5 w-5 rounded-full bg-white ease-in-out"
+      [class.transition-transform]="isRendered()"
+      [class.transition-duration-200]="isRendered()"
+      [class.translate-x-5]="isCheckedSignal()"
+    ></span>
+  </label>
+</button>

@@ -1,4 +1,4 @@
-<div class="flex h-full flex-col">
+<div class="flex h-full flex-col gap-y-8">
   <app-layout-header
     class="w-full shrink-0"
     [title]="('Paramètres' | i18n)()"
@@ -12,11 +12,12 @@
       [routerLink]="'/discover'"
       [title]="('Langue' | i18n)()"
     />
-    <app-paper-button
+    <app-paper-switch
       iconName="icon-sun"
       iconTheme="purple"
-      [routerLink]="'/discover'"
       [title]="('Thême sombre' | i18n)()"
+      [isChecked]="hasDarkTheme()"
+      (isCheckedValueChange)="onDarkThemeSwitchChange($event)"
     />
   </app-paper>
 
