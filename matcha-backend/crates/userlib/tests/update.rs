@@ -1,4 +1,4 @@
-use database::{Db, EnvVars};
+use database::{Db, DbEnvVars};
 use userlib::{
 	caches::{self, UserCache},
 	creation::{self, generate_new_user, validate_new_user},
@@ -13,7 +13,7 @@ use common::send_to_userlib;
 async fn partial_update() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -33,7 +33,7 @@ async fn partial_update() -> Result<(), String>
 async fn full_update() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

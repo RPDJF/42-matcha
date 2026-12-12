@@ -1,4 +1,4 @@
-use database::{Db, EnvVars};
+use database::{Db, DbEnvVars};
 use userlib::{
 	caches::{self},
 	creation::validate_new_user,
@@ -13,7 +13,7 @@ use common::send_to_userlib;
 async fn successful_user_creation() -> Result<(), Box<dyn Error>>
 {
 	let cache = caches::UserCache::new();
-	let env = EnvVars::new()?;
+	let env = DbEnvVars::new()?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
