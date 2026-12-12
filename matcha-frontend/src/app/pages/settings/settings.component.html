@@ -6,11 +6,14 @@
   />
 
   <app-paper class="mx-auto w-full max-w-208" [title]="('Apparence' | i18n)()">
-    <app-paper-button
+    <app-paper-dropdown
+      id="language-select"
       iconName="icon-reply"
       iconTheme="green"
-      [routerLink]="'/discover'"
       [title]="('Langue' | i18n)()"
+      [options]="languages"
+      [value]="currentLang()"
+      (valueChange)="onLanguageChange($event)"
     />
     <app-paper-switch
       iconName="icon-sun"
