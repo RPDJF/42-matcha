@@ -20,10 +20,36 @@ Note: Includes HTTP-only session_id cookie.
 ```json
 {
   "token": "string",
-  "sub": "string",
-  "iss": "string",
-  "iat": "number",
-  "exp": "number"
+}
+```
+TODO: Send the rest of the user:
+```json
+"data": {
+  "uuid": "string",
+  "emailAddress": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "lastAlive": "number",
+  "age": "number",
+  "avatar": "string",
+  "status": "single" | "couple" | "free",
+  "gender": "frontend" | "backend" | "fullstack",
+  "interestedIn": [ "frontend" | "backend" | "fullstack" ],
+  "city": "string",
+  "rating": "number",
+  "pictures": [
+    {
+      "id": "string",
+      "url": "string"
+    }
+  ],
+  "interests": ["string"],
+  "biography": "string",
+  "role": "user" | "administrator",
+  "location": {
+    "lat": "number",
+    "lng": "number"
+  }
 }
 ```
 
