@@ -46,15 +46,12 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:latest
+        image: rpdjf/matcha-db:latest
         env:
-          MARIADB_ROOT_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
-          MARIADB_DATABASE: matcha_tests
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd "healthcheck.sh --connect --innodb_initialized"
-          --health-interval 10s --health-timeout 5s --health-retries 5
+          MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
+          MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
+          MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}_tests
 
     steps:
       - name: Checkout repository
@@ -66,8 +63,8 @@ jobs:
       - name: Run Test Suite
         run: cargo test --all-features
         env:
-          MARIADB_USER_NAME: "root"
+          MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
           MARIADB_USER_PASSWORD: "${{ secrets.MARIADB_USER_PASSWORD }}"
+          MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
+          MARIADB_DATABASE_NAME: ${{ secrets.MARIADB_DATABASE_NAME }}
           MARIADB_ADDRESS_NAME: "localhost"
-          MARIADB_PORT_NUMBER: "3306"
-          MARIADB_DATABASE_NAME: "matcha"
