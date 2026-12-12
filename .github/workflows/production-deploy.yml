@@ -137,6 +137,8 @@ jobs:
           BACKEND_DATABASE_PORT: ${{ secrets.BACKEND_DATABASE_PORT }}
           BACKEND_LISTEN_HOST: ${{ secrets.BACKEND_LISTEN_HOST }}
           BACKEND_LISTEN_PORT: ${{ secrets.BACKEND_LISTEN_PORT }}
+          BACKEND_JWT_SECRET: ${{ secrets.BACKEND_JWT_SECRET }}
+          BACKEND_ARGON2_PEPPER: ${{ secrets.BACKEND_ARGON2_PEPPER }}
         run: |
           set -euo pipefail
 
@@ -157,6 +159,8 @@ jobs:
             printf 'BACKEND_DATABASE_PORT=%q\n' "${BACKEND_DATABASE_PORT:-}"
             printf 'BACKEND_LISTEN_HOST=%q\n' "${BACKEND_LISTEN_HOST:-}"
             printf 'BACKEND_LISTEN_PORT=%q\n' "${BACKEND_LISTEN_PORT:-}"
+            printf 'BACKEND_JWT_SECRET=%q\n' "${BACKEND_JWT_SECRET:-}"
+            printf 'BACKEND_ARGON2_PEPPER=%q\n' "${BACKEND_ARGON2_PEPPER:-}"
           } > "$TMP_FILE"
 
           chmod 600 "$TMP_FILE"
