@@ -2,8 +2,10 @@ name: Frontend Test Suite
 
 on:
   pull_request:
-    types: [reopened]
+    types: [opened, reopened, synchronize]
   push:
+    branches:
+      - main
 
 concurrency:
   group: frontend-tests-${{ github.event.pull_request.number || github.ref }}

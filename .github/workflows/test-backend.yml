@@ -2,8 +2,10 @@ name: Backend Test Suite
 
 on:
   pull_request:
-    types: [reopened]
+    types: [opened, reopened, synchronize]
   push:
+    branches:
+      - main
 
 concurrency:
   group: backend-tests-${{ github.event.pull_request.number || github.head_ref || github.ref_name }}
@@ -26,7 +28,7 @@ jobs:
       - name: Setup Nightly Rust
         uses: dtolnay/rust-toolchain@nightly
         with:
-          components: clippy, rustfmt, synchroniz
+          components: clippy, rustfmt
 
       - name: Run Linter check
         run: cargo clippy
