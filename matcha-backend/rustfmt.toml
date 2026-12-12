@@ -1,4 +1,4 @@
-imports_granularity="Crate"
+imports_granularity="Module"
 tab_spaces = 4
 hard_tabs = true
 reorder_imports = true

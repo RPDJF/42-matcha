@@ -10,13 +10,9 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::{
-	fmt::{
-		colors::{GREY, RESET},
-		timestamp,
-	},
-	levels::LogLevel,
-};
+use crate::fmt::colors::{GREY, RESET};
+use crate::fmt::timestamp;
+use crate::levels::LogLevel;
 
 pub fn log_header(level: &LogLevel, context: &str) -> String
 {

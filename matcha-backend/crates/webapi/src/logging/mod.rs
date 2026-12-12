@@ -10,10 +10,16 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use axum::{body::Body, extract::ConnectInfo, http::Request, middleware::Next, response::Response};
+use axum::body::Body;
+use axum::extract::ConnectInfo;
+use axum::http::Request;
+use axum::middleware::Next;
+use axum::response::Response;
 use logger::Logger;
 use netdev::Interface;
-use std::{net::SocketAddr, sync::OnceLock, time::Instant};
+use std::net::SocketAddr;
+use std::sync::OnceLock;
+use std::time::Instant;
 
 static IP_ADDRS: OnceLock<Vec<Interface>> = OnceLock::new();
 

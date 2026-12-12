@@ -15,14 +15,19 @@ mod errors;
 mod globals;
 mod logging;
 mod routes;
-use axum::{Router, middleware::from_fn};
+use axum::Router;
+use axum::middleware::from_fn;
 use database::{Db, DbEnvVars};
 use logger::Logger;
-use std::{error::Error, net::SocketAddr};
-use tokio::signal::{self, unix::SignalKind};
+use std::error::Error;
+use std::net::SocketAddr;
+use tokio::signal::unix::SignalKind;
+use tokio::signal::{self};
 use userlib::caches::{UserCache, create_cache};
 
-use crate::{env::WebApiEnvVars, globals::WebApiState, logging::verbose_logger};
+use crate::env::WebApiEnvVars;
+use crate::globals::WebApiState;
+use crate::logging::verbose_logger;
 
 /// Installs the SIGINT and SIGTERM signal listeners.
 /// We allow `.expect()` to be used becuase if we can't listen for SIGTERM we

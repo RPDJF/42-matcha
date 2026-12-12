@@ -1,9 +1,7 @@
 use database::{Db, DbEnvVars};
-use userlib::{
-	caches::UserCache,
-	creation::validate_new_user,
-	retrieval::{get_user_by_id, get_user_by_mail},
-};
+use userlib::caches::UserCache;
+use userlib::creation::validate_new_user;
+use userlib::retrieval::{get_user_by_id, get_user_by_mail};
 
 mod common;
 use common::send_to_userlib;
