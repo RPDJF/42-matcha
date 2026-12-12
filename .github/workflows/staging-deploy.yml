@@ -146,6 +146,8 @@ jobs:
       lock_file: ${{ steps.lock.outputs.lock_file }}
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Generate staging docker-compose file
         id: compose
         shell: bash
@@ -155,7 +157,7 @@ jobs:
           MR_NUM="${{ needs.changes.outputs.mr_number }}"
           STAGING_HOST="${{ needs.changes.outputs.staging_host }}"
           STAGING_DB_CONTAINER="${{ needs.changes.outputs.staging_db_container }}"
-          BASE_COMPOSE="/deploy/matcha.docker-compose.yml"
+          BASE_COMPOSE="${GITHUB_WORKSPACE}/.github/workflows/deployments/docker-compose.yml"
           STAGING_DIR="/stagings"
           COMPOSE_FILE="${STAGING_DIR}/matcha.staging-mr-${MR_NUM}.docker-compose.yml"
           ENV_FILE="${STAGING_DIR}/.env.mr-${MR_NUM}"
