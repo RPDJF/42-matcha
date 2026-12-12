@@ -102,6 +102,7 @@ describe('I18n store', () => {
 
     const actual = store.selectSnapshot(I18nState.getState);
     expect(actual).toEqual(expected);
+    expect(document.documentElement.lang).toBe('fr');
   });
 
   describe('Translation Files Integrity', () => {
