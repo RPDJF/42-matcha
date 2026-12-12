@@ -329,6 +329,8 @@ jobs:
           MARIADB_PORT_NUMBER: ${{ secrets.MARIADB_PORT_NUMBER }}
           MARIADB_USER_NAME: ${{ secrets.MARIADB_USER_NAME }}
           MARIADB_USER_PASSWORD: ${{ secrets.MARIADB_USER_PASSWORD }}
+          BACKEND_LISTEN_ADDRESS: ${{ secrets.BACKEND_LISTEN_ADDRESS }}
+          BACKEND_LISTEN_PORT: ${{ secrets.BACKEND_LISTEN_PORT }}
         run: |
           set -euo pipefail
 
@@ -345,6 +347,8 @@ jobs:
             printf 'MARIADB_PORT_NUMBER=%q\n' "${MARIADB_PORT_NUMBER:-}"
             printf 'MARIADB_USER_NAME=%q\n' "${MARIADB_USER_NAME:-}"
             printf 'MARIADB_USER_PASSWORD=%q\n' "${MARIADB_USER_PASSWORD:-}"
+            printf 'BACKEND_LISTEN_ADDRESS =%q\n' "${BACKEND_LISTEN_ADDRESS :-}"
+            printf 'BACKEND_LISTEN_PORT=%q\n' "${BACKEND_LISTEN_PORT:-}"
           } > "$TMP_FILE"
 
           chmod 600 "$TMP_FILE"
