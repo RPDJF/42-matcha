@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PaperSwitchComponent } from './paper-switch.component';
 
-describe('PaperComponent', () => {
+describe('PaperSwitchComponent', () => {
   let component: PaperSwitchComponent;
   let fixture: ComponentFixture<PaperSwitchComponent>;
 
