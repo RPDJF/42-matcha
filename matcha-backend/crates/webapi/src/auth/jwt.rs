@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 20:10:32 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 21:22:31 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:51:29 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ use serde::Serialize;
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub static SECRET: OnceLock<String> = OnceLock::new();
+pub static SECRET: OnceLock<Result<String, String>> = OnceLock::new();
 
 /// Creates a JWT to return to the user.
 #[allow(clippy::cast_possible_truncation)]
@@ -42,13 +42,11 @@ where
 		data,
 	};
 
-	let secret = SECRET.get_or_init(|| {
-		// Safety: WebApiEnvVars is checked at the start of the app, therefore
-		// this will be in a valid state.
-		#[allow(clippy::unwrap_used)]
-		let apienv = WebApiEnvVars::new().unwrap();
-		apienv.jwt_secret().clone()
-	});
+	let secret = SECRET
+		.get_or_init(|| Ok(WebApiEnvVars::new()?.jwt_secret().clone()))
+		.as_ref()
+		.inspect_err(|e| Logger::err("ARGON2", &e))
+		.map_err(|_e| WebApiErrorTypes::InternalError)?;
 
 	let ekey = EncodingKey::from_secret(secret.as_ref())
 		.inspect_err(|e| Logger::err("JWT", &e))

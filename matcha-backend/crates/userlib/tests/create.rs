@@ -14,7 +14,6 @@ async fn successful_user_creation() -> Result<(), Box<dyn Error>>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new()?;
-	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

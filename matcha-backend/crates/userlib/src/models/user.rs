@@ -6,23 +6,24 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:31:26 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:51:38 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use crate::UserlibEnvVars;
-use crate::errors::GenericUserErrors::{self, InternalError};
+use crate::errors::GenericUserErrors::{self};
 use crate::models::generic::ApiReqUser;
 use argon2::password_hash::Error;
 use argon2::{Algorithm, Argon2, Params, PasswordHash, PasswordHasher, PasswordVerifier, Version};
 use email_address::EmailAddress;
 use error_details::ValidatorError;
+use logger::Logger;
 use regex::regex;
 use std::str::FromStr;
 use std::sync::OnceLock;
 use uuid::Uuid;
 
-pub static SECRET: OnceLock<String> = OnceLock::new();
+pub static SECRET: OnceLock<Result<String, String>> = OnceLock::new();
 
 /// Represents a Basic user.
 #[derive(Clone)]
@@ -128,12 +129,13 @@ impl BasicUser
 	/// Returns a `GenericUserErrors` enum defining what went wrong.
 	pub fn check_password(&self, password: &str) -> Result<(), GenericUserErrors>
 	{
-		let hashed_pass = PasswordHash::new(&self.password).map_err(|_e| InternalError)?;
+		let hashed_pass =
+			PasswordHash::new(&self.password).map_err(|_e| GenericUserErrors::InternalError)?;
 		Self::argon_creator()?
 			.verify_password(password.as_ref(), &hashed_pass)
 			.map_err(|val| match val {
 				Error::PasswordInvalid => GenericUserErrors::PasswordInvalid,
-				_ => InternalError,
+				_ => GenericUserErrors::InternalError,
 			})
 	}
 
@@ -220,21 +222,19 @@ impl BasicUser
 	/// Returns a `GenericUserErrors` enum defining what went wrong.
 	fn argon_creator() -> Result<Argon2<'static>, GenericUserErrors>
 	{
-		let secret = SECRET.get_or_init(|| {
-			// Safety: UserlibEnvVars is checked at the start of the app, therefore
-			// this will be in a valid state.
-			#[allow(clippy::unwrap_used)]
-			let userlibenv = UserlibEnvVars::new().unwrap();
-			userlibenv.get_pepper().clone()
-		});
+		let secret = SECRET
+			.get_or_init(|| Ok(UserlibEnvVars::new()?.get_pepper().clone()))
+			.as_ref()
+			.inspect_err(|e| Logger::err("ARGON2", &e))
+			.map_err(|_e| GenericUserErrors::InternalError)?;
 
 		Argon2::new_with_secret(
 			secret.as_bytes(),
 			Algorithm::Argon2id,
 			Version::V0x13,
-			Params::new(256 * 1024, 1, 8, None).map_err(|_e| InternalError)?,
+			Params::new(256 * 1024, 1, 8, None).map_err(|_e| GenericUserErrors::InternalError)?,
 		)
-		.map_err(|_e| InternalError)
+		.map_err(|_e| GenericUserErrors::InternalError)
 	}
 
 	/// Validates and changes the user's email.

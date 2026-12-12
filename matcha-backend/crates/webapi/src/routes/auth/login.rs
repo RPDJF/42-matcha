@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:30:10 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:15:01 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:52:31 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
+use userlib::errors::GenericUserErrors;
 use userlib::models::ApiReqUser;
 use userlib::retrieval::log_user_in;
 
@@ -43,6 +44,11 @@ pub async fn login(
 				Json(HTTPResponse::new(OtpCode { otp_code: val }, "login")),
 			)
 		}
+		Err(error) if error.error_code() == GenericUserErrors::InternalError => (
+			StatusCode::INTERNAL_SERVER_ERROR,
+			jar,
+			Json(HTTPResponse::err(UserLibErrors(error))),
+		),
 		Err(error) => (
 			StatusCode::UNAUTHORIZED,
 			jar,
