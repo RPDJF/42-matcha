@@ -1,4 +1,6 @@
 use database::{Db, DbEnvVars};
+use logger::Logger;
+use userlib::UserlibEnvVars;
 use userlib::caches::UserCache;
 use userlib::creation::validate_new_user;
 use userlib::models::ApiReqUser;
@@ -12,6 +14,7 @@ async fn get_by_id() -> Result<(), String>
 {
 	let cache = UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -54,6 +57,7 @@ async fn get_by_mail() -> Result<(), String>
 {
 	let cache = UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -96,6 +100,7 @@ async fn log_in() -> Result<(), String>
 {
 	let cache = UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

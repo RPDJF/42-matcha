@@ -1,4 +1,6 @@
 use database::{Db, DbEnvVars};
+use logger::Logger;
+use userlib::UserlibEnvVars;
 use userlib::caches::{self};
 use userlib::creation::{self, validate_new_user};
 use userlib::errors::GenericUserErrors::InternalError;
@@ -13,6 +15,7 @@ async fn double_email() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -57,6 +60,7 @@ async fn bad_emails() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -114,6 +118,7 @@ async fn bad_passwords() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -168,6 +173,7 @@ async fn no_birth_date_in_creation() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

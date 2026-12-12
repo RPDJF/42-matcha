@@ -1,4 +1,6 @@
 use database::{Db, DbEnvVars};
+use logger::Logger;
+use userlib::UserlibEnvVars;
 use userlib::caches::{self, UserCache};
 use userlib::creation::{self, generate_new_user, validate_new_user};
 use userlib::errors::GenericUserErrors::{self, InternalError};
@@ -13,6 +15,7 @@ async fn partial_update() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -33,6 +36,7 @@ async fn full_update() -> Result<(), String>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

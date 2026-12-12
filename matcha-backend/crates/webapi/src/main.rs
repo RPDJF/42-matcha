@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 18:23:51 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:32:40 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@ use std::error::Error;
 use std::net::SocketAddr;
 use tokio::signal::unix::SignalKind;
 use tokio::signal::{self};
+use userlib::UserlibEnvVars;
 use userlib::caches::{UserCache, create_cache};
 
 use crate::env::WebApiEnvVars;
@@ -60,6 +61,7 @@ async fn main() -> Result<(), Box<dyn Error>>
 
 	let dbenv = DbEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let apienv = WebApiEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 
 	let str = format!(
 		"mysql://{}:{}@{}:{}/{}",

@@ -6,10 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:13:24 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:31:26 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+use crate::UserlibEnvVars;
 use crate::errors::GenericUserErrors::{self, InternalError};
 use crate::models::generic::ApiReqUser;
 use argon2::password_hash::Error;
@@ -18,9 +19,10 @@ use email_address::EmailAddress;
 use error_details::ValidatorError;
 use regex::regex;
 use std::str::FromStr;
+use std::sync::OnceLock;
 use uuid::Uuid;
 
-pub static SECRET: &str = "This_key_is_supposed_to_be_secret_because_its_the_pepper_for_argon2_so_we_need_to_deal_with_this_properly_later";
+pub static SECRET: OnceLock<String> = OnceLock::new();
 
 /// Represents a Basic user.
 #[derive(Clone)]
@@ -218,8 +220,16 @@ impl BasicUser
 	/// Returns a `GenericUserErrors` enum defining what went wrong.
 	fn argon_creator() -> Result<Argon2<'static>, GenericUserErrors>
 	{
+		let secret = SECRET.get_or_init(|| {
+			// Safety: UserlibEnvVars is checked at the start of the app, therefore
+			// this will be in a valid state.
+			#[allow(clippy::unwrap_used)]
+			let userlibenv = UserlibEnvVars::new().unwrap();
+			userlibenv.get_pepper().clone()
+		});
+
 		Argon2::new_with_secret(
-			SECRET.as_bytes(),
+			secret.as_bytes(),
 			Algorithm::Argon2id,
 			Version::V0x13,
 			Params::new(256 * 1024, 1, 8, None).map_err(|_e| InternalError)?,

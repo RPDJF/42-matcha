@@ -1,4 +1,6 @@
 use database::{Db, DbEnvVars};
+use logger::Logger;
+use userlib::UserlibEnvVars;
 use userlib::caches::{self};
 use userlib::creation::validate_new_user;
 
@@ -12,6 +14,7 @@ async fn successful_user_creation() -> Result<(), Box<dyn Error>>
 {
 	let cache = caches::UserCache::new();
 	let env = DbEnvVars::new()?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
