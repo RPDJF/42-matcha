@@ -91,10 +91,8 @@ export class RegisterComponent {
         .dispatch(new AuthRegister(this.registerPayload as AuthServiceRegisterProp))
         .pipe(finalize(() => this.isLoading.set(false)))
         .subscribe({
-          next: () => {
-            this.#router.navigate(['validate']);
-          },
-          error: (error) => {
+          next: () => this.#router.navigate(['validate']),
+          error: (error: unknown) => {
             if (!(error instanceof HttpErrorResponse)) {
               // TODO: implement notification service for unexpected errors
               return;

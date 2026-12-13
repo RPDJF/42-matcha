@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideStore, Store } from '@ngxs/store';
 import { Subject } from 'rxjs';
 import { AuthLogin } from '../../../core/stores/auth/auth.actions';
@@ -12,9 +12,10 @@ describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
   let dispatchSpy: jest.Spied<Store['dispatch']>;
+  let navigateSpy: jest.Spied<Router['navigate']>;
 
   const fillCredentials = (): void => {
-    component.authForm.controls.email.setValue('dev@matcha.io');
+    component.authForm.controls.emailAddress.setValue('dev@matcha.io');
     component.authForm.controls.password.setValue('Sup3r$ecretPass!');
   };
 
@@ -27,6 +28,7 @@ describe('LoginComponent', () => {
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
+    navigateSpy = jest.spyOn(TestBed.inject(Router), 'navigate');
     fixture.detectChanges();
   });
 
@@ -41,7 +43,7 @@ describe('LoginComponent', () => {
     expect(component.isLoading()).toBe(false);
   });
 
-  it('dispatches AuthLogin with the filled credentials and stops loading once done', () => {
+  it('dispatches AuthLogin with the backend payload and opens the validation page on success', () => {
     const dispatchResult = new Subject<void>();
     dispatchSpy.mockReturnValue(dispatchResult);
     fillCredentials();
@@ -49,6 +51,7 @@ describe('LoginComponent', () => {
     component.onSubmit(new Event('submit'));
     expect(component.isLoading()).toBe(true);
 
+    dispatchResult.next();
     dispatchResult.complete();
     expect(component.isLoading()).toBe(false);
 
@@ -56,19 +59,26 @@ describe('LoginComponent', () => {
     expect(dispatchedAction).toBeInstanceOf(AuthLogin);
     if (!(dispatchedAction instanceof AuthLogin)) return;
     expect(dispatchedAction.payload).toEqual({
-      email: 'dev@matcha.io',
+      emailAddress: 'dev@matcha.io',
       password: 'Sup3r$ecretPass!',
     });
+    expect(navigateSpy).toHaveBeenCalledWith(['validate']);
   });
 
-  it('stops the loading state when the login request fails', () => {
+  it('stops loading and stays on login when the backend rejects credentials', () => {
     const dispatchResult = new Subject<void>();
     dispatchSpy.mockReturnValue(dispatchResult);
     fillCredentials();
 
     component.onSubmit(new Event('submit'));
-    dispatchResult.error(new HttpErrorResponse({ status: 401, error: {} }));
+    dispatchResult.error(
+      new HttpErrorResponse({
+        status: 401,
+        error: { error: { code: 'PasswordInvalid', details: 'Invalid password.' } },
+      }),
+    );
 
     expect(component.isLoading()).toBe(false);
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 });
