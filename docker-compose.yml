@@ -38,6 +38,8 @@ services:
     environment:
       - TZ=Europe/Zurich
     restart: always
+    networks:
+      - matcha
 
     labels:
       - "traefik.enable=true"

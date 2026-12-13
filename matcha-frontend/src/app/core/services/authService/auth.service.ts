@@ -1,16 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
-import { NormalizedHttpResponse } from '../../interfaces/http.interfaces';
 import { UserService } from '../userService/user.service';
 import {
   AuthServiceEnforce2faProp,
-  AuthServiceJwtToken,
-  AuthServiceLoginApiPayload,
+  AuthServiceEnforce2faApiPayload as AuthServiceValidateApiPayload,
   AuthServiceLoginProp,
   AuthServiceOauth2LoginUrlResponse,
   AuthServiceRegisterProp,
-  AuthServiceEnforce2faApiPayload as AuthServiceValidateApiPayload,
+  AuthServiceValidateApiResponse,
 } from './auth.service.types';
 
 @Injectable({
@@ -22,18 +20,8 @@ export class AuthService {
 
   constructor() {}
 
-  // TODO: implement login once backend is ready
   postAuthLogin(prop: AuthServiceLoginProp) {
-    const loginBody: AuthServiceLoginApiPayload = {
-      EmailAddress: prop.email,
-      Password: prop.password,
-      ClientId: this.#userService.getClientId(),
-    };
-
-    return this.#httpClient.post<NormalizedHttpResponse>(
-      `${environment.CORE_ENDPOINT}/users/login`,
-      loginBody,
-    );
+    return this.#httpClient.post<void>(`${environment.CORE_ENDPOINT}/v1/auth/login`, prop);
   }
 
   postAuthValidate({ code }: AuthServiceEnforce2faProp) {
@@ -41,7 +29,7 @@ export class AuthService {
       otpCode: code,
     };
 
-    return this.#httpClient.post<AuthServiceJwtToken>(
+    return this.#httpClient.post<AuthServiceValidateApiResponse>(
       `${environment.CORE_ENDPOINT}/v1/auth/validate`,
       authValidateBody,
     );
