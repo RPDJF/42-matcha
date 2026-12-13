@@ -1,5 +1,8 @@
 use database::{Db, DbEnvVars};
-use userlib::{caches::UserCache, creation::validate_new_user};
+use logger::Logger;
+use userlib::UserlibEnvVars;
+use userlib::caches::UserCache;
+use userlib::creation::validate_new_user;
 
 mod common;
 use common::send_to_userlib;
@@ -9,6 +12,7 @@ async fn delete_by_id() -> Result<(), String>
 {
 	let cache = UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),
@@ -46,6 +50,7 @@ async fn delete_by_mail() -> Result<(), String>
 {
 	let cache = UserCache::new();
 	let env = DbEnvVars::new().map_err(|e| format!("Error with env vars: {e}"))?;
+	let _userlibenv = UserlibEnvVars::new().inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 	let str = format!(
 		"mysql://{}:{}@{}:{}",
 		env.db_user_name(),

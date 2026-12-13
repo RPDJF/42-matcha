@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 23:30:01 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 17:42:45 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:10:41 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,8 @@ pub struct ApiReqUser
 	/// The user's encrypted password.
 	pub password: String,
 	/// The user's birth date.
-	pub birth_date: u64,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub birth_date: Option<u64>,
 }
 
 /// Represents a user who has been freshly created but stripped of private data.

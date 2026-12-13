@@ -17,6 +17,7 @@ thiserror = { workspace = true }
 rand = { workspace = true }
 datacache = { path = "../utils/datacache" }
 error-details = { path = "../utils/errordetails" }
+logger = { path = "../utils/logger" }
 async-trait = { workspace = true }
 
 [dev-dependencies]

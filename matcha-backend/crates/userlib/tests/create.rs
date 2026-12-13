@@ -1,8 +1,8 @@
 use database::{Db, DbEnvVars};
-use userlib::{
-	caches::{self},
-	creation::validate_new_user,
-};
+use logger::Logger;
+use userlib::UserlibEnvVars;
+use userlib::caches::{self};
+use userlib::creation::validate_new_user;
 
 use std::error::Error;
 

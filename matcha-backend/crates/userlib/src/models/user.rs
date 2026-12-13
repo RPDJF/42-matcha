@@ -6,22 +6,24 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 22:18:59 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 23:51:38 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::{
-	errors::GenericUserErrors::{self, InternalError},
-	models::generic::ApiReqUser,
-};
-use argon2::{Algorithm, Argon2, Params, PasswordHasher, Version};
+use crate::UserlibEnvVars;
+use crate::errors::GenericUserErrors::{self};
+use crate::models::generic::ApiReqUser;
+use argon2::password_hash::Error;
+use argon2::{Algorithm, Argon2, Params, PasswordHash, PasswordHasher, PasswordVerifier, Version};
 use email_address::EmailAddress;
 use error_details::ValidatorError;
+use logger::Logger;
 use regex::regex;
 use std::str::FromStr;
+use std::sync::OnceLock;
 use uuid::Uuid;
 
-pub static SECRET: &str = "This_key_is_supposed_to_be_secret_because_its_the_pepper_for_argon2_so_we_need_to_deal_with_this_properly_later";
+pub static SECRET: OnceLock<Result<String, String>> = OnceLock::new();
 
 /// Represents a Basic user.
 #[derive(Clone)]
@@ -68,13 +70,15 @@ impl BasicUser
 		Self::valid_email(&api_user.email_address)?;
 		let pw: &String = Self::valid_password(&api_user.password)?;
 		let enc_pw: String = Self::encrypt_password(pw)?;
-
-		Ok(Self {
-			email_address: api_user.email_address,
-			password: enc_pw,
-			birth_date: api_user.birth_date,
-			uuid: Uuid::new_v4(),
-		})
+		match api_user.birth_date {
+			Some(v) => Ok(Self {
+				email_address: api_user.email_address,
+				password: enc_pw,
+				birth_date: v,
+				uuid: Uuid::new_v4(),
+			}),
+			None => Err(GenericUserErrors::BirthDateMissing),
+		}
 	}
 
 	/// Validates the email address.
@@ -99,15 +103,7 @@ impl BasicUser
 	/// Returns a `GenericUserErrors` enum defining what went wrong.
 	fn encrypt_password(pw: &str) -> Result<String, GenericUserErrors>
 	{
-		let argon2 = Argon2::new_with_secret(
-			SECRET.as_bytes(),
-			Algorithm::Argon2id,
-			Version::V0x13,
-			Params::new(256 * 1024, 1, 8, None).map_err(|_e| InternalError)?,
-		)
-		.map_err(|_e| InternalError)?;
-
-		argon2
+		Self::argon_creator()?
 			.hash_password(&pw.bytes().collect::<Vec<u8>>())
 			.map_or(Err(GenericUserErrors::InternalError), |pw| {
 				Ok(pw.to_string())
@@ -124,6 +120,23 @@ impl BasicUser
 		let valid_pw: &String = Self::valid_password(new_password)?;
 		self.password = Self::encrypt_password(valid_pw)?;
 		Ok(())
+	}
+
+	/// Checks if the provided password matches the one set by the user.
+	/// # Returns
+	/// Nothing.
+	/// # Errors
+	/// Returns a `GenericUserErrors` enum defining what went wrong.
+	pub fn check_password(&self, password: &str) -> Result<(), GenericUserErrors>
+	{
+		let hashed_pass =
+			PasswordHash::new(&self.password).map_err(|_e| GenericUserErrors::InternalError)?;
+		Self::argon_creator()?
+			.verify_password(password.as_ref(), &hashed_pass)
+			.map_err(|val| match val {
+				Error::PasswordInvalid => GenericUserErrors::PasswordInvalid,
+				_ => GenericUserErrors::InternalError,
+			})
 	}
 
 	/// Checks if the users password is valid. The conditions are the following:
@@ -200,6 +213,28 @@ impl BasicUser
 		} else {
 			Err(GenericUserErrors::PasswordError(resp))
 		}
+	}
+
+	/// Creates an Argon2id object with preset settings.
+	/// # Returns
+	/// Nothing.
+	/// # Errors
+	/// Returns a `GenericUserErrors` enum defining what went wrong.
+	fn argon_creator() -> Result<Argon2<'static>, GenericUserErrors>
+	{
+		let secret = SECRET
+			.get_or_init(|| Ok(UserlibEnvVars::new()?.get_pepper().clone()))
+			.as_ref()
+			.inspect_err(|e| Logger::err("ARGON2", &e))
+			.map_err(|_e| GenericUserErrors::InternalError)?;
+
+		Argon2::new_with_secret(
+			secret.as_bytes(),
+			Algorithm::Argon2id,
+			Version::V0x13,
+			Params::new(256 * 1024, 1, 8, None).map_err(|_e| GenericUserErrors::InternalError)?,
+		)
+		.map_err(|_e| GenericUserErrors::InternalError)
 	}
 
 	/// Validates and changes the user's email.

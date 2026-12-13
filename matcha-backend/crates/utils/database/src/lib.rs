@@ -10,7 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-use sea_orm::{Database, prelude::*};
+use sea_orm::Database;
+use sea_orm::prelude::*;
 use tokio::sync::OnceCell;
 
 mod env;
