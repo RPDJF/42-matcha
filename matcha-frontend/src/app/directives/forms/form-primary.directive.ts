@@ -7,6 +7,10 @@ import { AbstractFormDirective } from './AbstractFormDirective';
 export class appFormPrimary extends AbstractFormDirective {
   override readonly classes: string[] = [
     'bg-rose-pink-purple',
+    'dark:bg-linear-to-br',
+    'dark:from-frappe-surface-1',
+    'dark:via-frappe-surface-0',
+    'dark:to-frappe-surface-2',
     'flex',
     'flex-col',
     'gap-4',

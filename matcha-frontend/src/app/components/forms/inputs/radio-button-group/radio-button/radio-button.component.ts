@@ -27,7 +27,12 @@ export class RadioButtonComponent {
     'text-white',
   ];
 
-  readonly #inactiveClasses = ['bg-white', 'text-black'];
+  readonly #inactiveClasses = [
+    'bg-white',
+    'dark:bg-frappe-surface-0',
+    'text-black',
+    'dark:text-frappe-text',
+  ];
 
   constructor() {
     afterNextRender(() =>

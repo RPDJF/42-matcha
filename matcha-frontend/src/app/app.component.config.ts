@@ -16,11 +16,17 @@ import { UserService } from './core/services/userService/user.service';
 import { AuthState } from './core/stores/auth/auth.state';
 import { I18nState } from './core/stores/i18n/i18n.state';
 import { SidemenuState } from './core/stores/sidemenu/sidemenu.state';
+import { ThemeState } from './core/stores/theme/theme.state';
+import { ThemeService } from './core/services/themeService/theme.service';
 import { UserState } from './core/stores/user/user.state';
 import { UserPresenceState } from './core/stores/userPresence/userPresence.state';
 
 function hydrateFactory() {
-  const hydrationServices: Array<HydratableService> = [inject(I18nService), inject(UserService)];
+  const hydrationServices: Array<HydratableService> = [
+    inject(I18nService),
+    inject(ThemeService),
+    inject(UserService),
+  ];
 
   return firstValueFrom(zip(hydrationServices.map((service) => service.hydrateService())));
 }
@@ -31,7 +37,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideStore([]),
     provideHttpClient(withFetch()),
-    provideStore([I18nState, UserState, AuthState, UserPresenceState, SidemenuState]),
+    provideStore([I18nState, ThemeState, UserState, AuthState, UserPresenceState, SidemenuState]),
     provideAppInitializer(hydrateFactory),
   ],
 };

@@ -1,8 +1,10 @@
 <header class="relative z-10 w-full">
-  <div class="flex w-full flex-col gap-2 border-b border-b-gray-200 bg-white/80 px-6 py-4 md:p-8">
+  <div
+    class="dark:border-b-frappe-surface-1 dark:bg-frappe-mantle/80 flex w-full flex-col gap-2 border-b border-b-gray-200 bg-white/80 px-6 py-4 md:p-8"
+  >
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl text-black md:text-3xl">{{ title() }}</h1>
+        <h1 class="dark:text-frappe-text text-2xl text-black md:text-3xl">{{ title() }}</h1>
         @if (subtitle(); as subtitle) {
           <p class="hidden md:inline">{{ subtitle }}</p>
         }
@@ -13,7 +15,7 @@
   </div>
 
   <div
-    class="absolute w-full origin-top overflow-hidden rounded-b-2xl bg-white/95 transition-all duration-200 ease-out"
+    class="dark:bg-frappe-mantle/95 absolute w-full origin-top overflow-hidden rounded-b-2xl bg-white/95 transition-all duration-200 ease-out"
     [class.max-h-0]="!showSubmenu()"
     [class.max-h-[100dvh]]="showSubmenu()"
     [class.opacity-50]="!showSubmenu()"

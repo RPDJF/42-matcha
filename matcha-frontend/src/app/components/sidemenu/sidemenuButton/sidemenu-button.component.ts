@@ -30,7 +30,12 @@ export class SidemenuButtonComponent {
     'shadow-lg',
   ];
 
-  readonly #inactiveClasses = ['text-black', 'hover:bg-gray-200'];
+  readonly #inactiveClasses = [
+    'text-black',
+    'dark:text-frappe-text',
+    'hover:bg-gray-200',
+    'dark:hover:bg-frappe-surface-1',
+  ];
 
   constructor() {
     this.#router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {

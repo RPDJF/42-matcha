@@ -63,7 +63,8 @@
             },
             "development": {
               "buildTarget": "matcha-frontend:build:development",
-              "proxyConfig": "proxy.conf.json"
+              "proxyConfig": "proxy.conf.json",
+              "host": "0.0.0.0"
             }
           },
           "defaultConfiguration": "development"

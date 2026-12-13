@@ -1,0 +1,41 @@
+<div class="flex h-full flex-col gap-y-8">
+  <app-layout-header
+    class="w-full shrink-0"
+    [title]="('Paramètres' | i18n)()"
+    [subtitle]="('Gérez votre compte et préférences' | i18n)()"
+  />
+
+  <app-paper class="mx-auto w-full max-w-208" [title]="('Apparence' | i18n)()">
+    <app-paper-dropdown
+      id="language-select"
+      iconName="icon-reply"
+      iconTheme="green"
+      [title]="('Langue' | i18n)()"
+      [options]="languages"
+      [value]="currentLang()"
+      (valueChange)="onLanguageChange($event)"
+    />
+    <app-paper-switch
+      iconName="icon-sun"
+      iconTheme="purple"
+      [title]="('Thême sombre' | i18n)()"
+      [isChecked]="isDarkTheme()"
+      (isCheckedValueChange)="onDarkThemeSwitchChange($event)"
+    />
+  </app-paper>
+
+  <app-paper class="mx-auto w-full max-w-208" [title]="('Compte' | i18n)()">
+    <app-paper-button
+      iconName="icon-user"
+      iconTheme="red"
+      [routerLink]="'/discover'"
+      [title]="('Modifier mon profil' | i18n)()"
+    />
+    <app-paper-button
+      iconName="icon-shield-secured"
+      iconTheme="blue"
+      [routerLink]="'/discover'"
+      [title]="('Sécurité' | i18n)()"
+    />
+  </app-paper>
+</div>

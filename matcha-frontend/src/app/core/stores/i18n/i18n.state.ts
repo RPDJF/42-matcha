@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { catchError, of, tap } from 'rxjs';
@@ -20,7 +21,8 @@ export interface I18nStateModel {
 })
 @Injectable()
 export class I18nState {
-  #i18nService = inject(I18nService);
+  readonly #i18nService = inject(I18nService);
+  readonly #document = inject(DOCUMENT);
 
   @Selector()
   static getState(state: I18nStateModel) {
@@ -47,6 +49,7 @@ export class I18nState {
     return this.#i18nService.loadTranslate(payload.langCode).pipe(
       tap((language) => {
         ctx.setState({ lang: payload.langCode, i18n: language });
+        this.#document.documentElement.lang = payload.langCode;
         if (!payload.skipStorage) localStorage.setItem('lang', payload.langCode);
       }),
       catchError((err) => {

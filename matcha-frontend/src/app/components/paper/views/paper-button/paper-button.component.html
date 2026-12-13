@@ -1,0 +1,48 @@
+<div
+  class="group flex min-h-18 w-full cursor-pointer items-center gap-x-4 px-6 py-2"
+  [routerLink]="routerLink()"
+>
+  @if (iconName(); as iconName) {
+    @if (iconTheme(); as iconTheme) {
+      <div
+        class="m-0 flex aspect-square items-center justify-center rounded-xl p-2"
+        [class.bg-latte-mauve/20]="iconTheme === 'purple'"
+        [class.bg-latte-blue/20]="iconTheme === 'blue'"
+        [class.bg-latte-maroon/20]="iconTheme === 'red'"
+        [class.bg-latte-green/20]="iconTheme === 'green'"
+        [class.dark:bg-frappe-mauve/20]="iconTheme === 'purple'"
+        [class.dark:bg-frappe-blue/20]="iconTheme === 'blue'"
+        [class.dark:bg-frappe-maroon/20]="iconTheme === 'red'"
+        [class.dark:bg-frappe-green/20]="iconTheme === 'green'"
+      >
+        <app-icon
+          class="size-5"
+          [name]="iconName"
+          [class.bg-latte-mauve]="iconTheme === 'purple'"
+          [class.bg-latte-blue]="iconTheme === 'blue'"
+          [class.bg-latte-maroon]="iconTheme === 'red'"
+          [class.bg-latte-green]="iconTheme === 'green'"
+          [class.dark:bg-frappe-mauve]="iconTheme === 'purple'"
+          [class.dark:bg-frappe-blue]="iconTheme === 'blue'"
+          [class.dark:bg-frappe-maroon]="iconTheme === 'red'"
+          [class.dark:bg-frappe-green]="iconTheme === 'green'"
+        />
+      </div>
+    }
+  }
+  <div class="w-full">
+    <p class="group-hover:text-latte-maroon dark:group-hover:text-frappe-pink text-left">
+      {{ title() }}
+    </p>
+    @if (subtitle(); as subtitle) {
+      <p class="text-frappe-overlay-0 text-left text-sm">{{ subtitle }}</p>
+    }
+  </div>
+  @if (routerLink(); as routerLink) {
+    <app-icon
+      [routerLink]="routerLink"
+      name="icon-arrow-right"
+      class="group-hover:text-latte-maroon size-6"
+    />
+  }
+</div>
