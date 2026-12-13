@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngxs/store';
@@ -38,6 +39,7 @@ export class LoginComponent {
   readonly #router = inject(Router);
 
   readonly isLoading = signal(false);
+  readonly hasInvalidCredentials = signal(false);
 
   readonly authForm = new FormGroup({
     emailAddress: new FormControl('', [Validators.required, Validators.email]),
@@ -53,9 +55,16 @@ export class LoginComponent {
     };
   }
 
+  constructor() {
+    this.authForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.hasInvalidCredentials.set(false));
+  }
+
   onSubmit(event: Event) {
     event.preventDefault();
     if (this.authForm.valid) {
+      this.hasInvalidCredentials.set(false);
       this.isLoading.set(true);
       this.#store
         .dispatch(new AuthLogin(this.loginPayload as AuthServiceLoginProp))
@@ -69,6 +78,11 @@ export class LoginComponent {
             }
 
             handleBackendValidators(this.authForm, error);
+            if (error.status === 401) {
+              this.hasInvalidCredentials.set(true);
+              return;
+            }
+
             // TODO: implement notification service for login errors
           },
         });
