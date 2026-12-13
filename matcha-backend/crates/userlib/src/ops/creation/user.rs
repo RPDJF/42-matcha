@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 22:03:28 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 21:24:42 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,12 @@ use crate::models::repo::BasicUserRepo;
 use crate::models::{ApiReqUser, ApiRespBasicUser, BasicUser};
 use datacache::Seconds;
 use error_details::ErrorDetails;
+use logger::Logger;
 use rand::RngExt;
 
 static ASCII_ZERO: u8 = 48;
 
+// TODO: extract this to caches/usercache
 /// Inserts a validated user into the `DataCache` alongside its validation code in
 /// a tuple. The `session_id` is used as the key for the `DataCache`
 /// # Result
@@ -95,13 +97,14 @@ pub async fn generate_new_user(
 	}
 }
 
+// TODO: extract this to caches/usercache
 /// Retrieves a user from the `DataCache`.
 /// # Result
 /// Returns: The user when found and with a matching `otp`.
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-fn get_user_from_hash(
+pub fn get_user_from_hash(
 	otp: &str,
 	id: &str,
 	datacache: &UserCache,
@@ -125,7 +128,6 @@ fn get_user_from_hash(
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-//pub async fn validate_new_user(
 pub async fn validate_new_user(
 	otp: &str,
 	datacache: &UserCache,

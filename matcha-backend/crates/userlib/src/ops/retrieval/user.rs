@@ -6,17 +6,17 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 20:12:55 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:14:17 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 19:26:40 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use error_details::ErrorDetails;
 
 use crate::caches::UserCache;
-use crate::creation::insert_into_hashmap;
+use crate::creation::{get_user_from_hash, insert_into_hashmap};
 use crate::errors::{FromUserlibErrors, GenericUserErrors};
 use crate::models::repo::BasicUserRepo;
-use crate::models::{ApiReqUser, BasicUser};
+use crate::models::{ApiReqUser, ApiRespBasicUser, BasicUser};
 
 /// # Errors
 /// SHUT UP
@@ -60,33 +60,55 @@ pub async fn get_user_by_id(
 /// # Errors
 /// Returns an `ErrorDetails` containing the details of the error that has
 /// occurred.
-pub async fn log_user_in(
-	logging_user: &ApiReqUser,
+pub async fn check_credentials(
+	req_user: &ApiReqUser,
 	datacache: &UserCache,
 	db: &impl BasicUserRepo,
 	session_id: &str,
 ) -> Result<String, ErrorDetails<GenericUserErrors>>
 {
-	let user = get_user_by_mail(&logging_user.email_address, db).await?;
+	let user = get_user_by_mail(&req_user.email_address, db).await?;
 
 	user.map_or_else(
 		|| {
 			Err(ErrorDetails::from_userlib(
-				GenericUserErrors::AccountNotFound,
+				GenericUserErrors::InvalidCredentials,
 			))
 		},
 		|val| {
-			val.check_password(&logging_user.password)
+			val.check_password(&req_user.password)
 				.map_err(ErrorDetails::from_userlib)?;
 			insert_into_hashmap(val, datacache, session_id)
 		},
 	)
 }
 
-// pub async fn validate_login(
-// 	email: &str,
-// 	datacache: &UserCache,
-// 	db: &impl BasicUserRepo,
-// ) -> Result<BasicUser, ErrorDetails<GenericUserErrors>>
-// {
-// }
+// Allow for now as we are not doing any operation, but we will be getting a
+// MatchaUser later down the line.
+#[allow(clippy::unused_async)]
+/// Validates the login attempt from a user by checking if their otp code is
+/// correct in accordance with their `session_id`
+/// # Returns
+/// SHOULD return a full-on `MatchaUser`, does not for now.
+/// # Errors
+/// Returns an `ErrorDetails` containing the details of the error that has
+/// occurred.
+pub async fn validate_login(
+	otp: &str,
+	datacache: &UserCache,
+	db: &impl BasicUserRepo,
+	session_id: &str,
+) -> Result<ApiRespBasicUser, ErrorDetails<GenericUserErrors>>
+{
+	match get_user_from_hash(otp, session_id, datacache) {
+		Ok(val) => {
+			// TODO: get rest of user from business.
+			// This should be a full MatchaUser!
+			Ok(ApiRespBasicUser {
+				email_address: val.get_email().clone(),
+				uuid: val.get_uuid().to_string(),
+			})
+		}
+		Err(e) => Err(e),
+	}
+}
