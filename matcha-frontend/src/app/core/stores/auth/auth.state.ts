@@ -82,11 +82,10 @@ export class AuthState {
     });
 
     const login$ = this.#authService.postAuthLogin(payload).pipe(
-      tap((value) => {
+      tap(() => {
         ctx.patchState({
           loginApiStatus: {
-            normalizedSarifHttpResponse: value,
-            status: value.status >= 200 && value.status < 300 ? 'success' : 'error',
+            status: 'success',
           },
         });
       }),

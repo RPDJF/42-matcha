@@ -1,16 +1,11 @@
 import { FullUser } from '../../stores/user/user.state.types';
 
 export interface AuthServiceLoginApiPayload {
-  ClientId: string;
-  DisplayName?: string;
-  EmailAddress?: string;
-  Password: string;
-}
-
-export interface AuthServiceLoginProp {
-  email: string;
+  emailAddress: string;
   password: string;
 }
+
+export type AuthServiceLoginProp = AuthServiceLoginApiPayload;
 
 export interface AuthServiceEnforce2faApiPayload {
   otpCode: string;
@@ -18,6 +13,16 @@ export interface AuthServiceEnforce2faApiPayload {
 
 export interface AuthServiceEnforce2faProp {
   code: string;
+}
+
+export interface AuthServiceValidateApiResponse {
+  origin: 'validate';
+  token: string;
+  sub: string;
+  data: Partial<FullUser>;
+  iss: string;
+  iat: number;
+  exp: number;
 }
 
 export interface AuthServiceRegisterApiPayload {
@@ -30,13 +35,4 @@ export type AuthServiceRegisterProp = AuthServiceRegisterApiPayload;
 
 export interface AuthServiceOauth2LoginUrlResponse {
   url: string;
-}
-
-export interface AuthServiceJwtToken {
-  token: string;
-  sub: string;
-  data: Partial<FullUser>;
-  iss: string;
-  iat: number;
-  exp: number;
 }
