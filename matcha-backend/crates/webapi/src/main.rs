@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 15:55:12 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:57:10 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 23:01:51 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,10 @@ mod errors;
 mod globals;
 mod logging;
 mod routes;
+mod tests;
+use crate::env::WebApiEnvVars;
+use crate::globals::WebApiState;
+use crate::logging::verbose_logger;
 use axum::Router;
 use axum::middleware::from_fn;
 use database::{Db, DbEnvVars};
@@ -26,10 +30,6 @@ use tokio::signal::unix::SignalKind;
 use tokio::signal::{self};
 use userlib::UserlibEnvVars;
 use userlib::caches::{UserCache, create_cache};
-
-use crate::env::WebApiEnvVars;
-use crate::globals::WebApiState;
-use crate::logging::verbose_logger;
 
 /// Installs the SIGINT and SIGTERM signal listeners.
 /// We allow `.expect()` to be used becuase if we can't listen for SIGTERM we
@@ -94,7 +94,6 @@ async fn main() -> Result<(), Box<dyn Error>>
 
 	Logger::info("STARTUP", &String::from("Registered backend routes."));
 
-	//TODO: Make this env variable!
 	let listener = tokio::net::TcpListener::bind(format!(
 		"{}:{}",
 		apienv.api_address(),
@@ -103,7 +102,6 @@ async fn main() -> Result<(), Box<dyn Error>>
 	.await
 	.inspect_err(|e| Logger::fatal("STARTUP", &e))?;
 
-	//TODO: ...and log it here.
 	Logger::info(
 		"STARTUP",
 		&format!(
