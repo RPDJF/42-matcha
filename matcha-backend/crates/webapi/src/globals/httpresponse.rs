@@ -6,12 +6,12 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 19:58:50 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/30 19:59:55 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/14 18:58:18 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use crate::errors::ErrorTypes;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 /// Create trait `ResponseData` which requires Clone and Serialize.
 pub trait ResponseData: Clone + Serialize {}

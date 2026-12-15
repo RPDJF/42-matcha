@@ -6,14 +6,14 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 23:30:01 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:10:41 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 14:55:30 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use serde::{Deserialize, Serialize};
 
 /// Represents a basic, freshly recieved user.
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApiReqUser
 {
@@ -27,7 +27,7 @@ pub struct ApiReqUser
 }
 
 /// Represents a user who has been freshly created but stripped of private data.
-#[derive(Serialize, Clone)]
+#[derive(Deserialize, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ApiRespBasicUser
 {
@@ -35,4 +35,17 @@ pub struct ApiRespBasicUser
 	pub email_address: String,
 	/// The user's unique identifier.
 	pub uuid: String,
+}
+
+pub trait HasUuid: Clone + Serialize
+{
+	fn get_uid(&self) -> &String;
+}
+
+impl HasUuid for ApiRespBasicUser
+{
+	fn get_uid(&self) -> &String
+	{
+		&self.uuid
+	}
 }

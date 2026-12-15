@@ -6,22 +6,21 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 20:06:52 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 01:48:00 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
 use crate::auth::{Origin, Session, create_cookie};
-use crate::errors::ErrorTypes::UserLibErrors;
-use crate::globals::{HTTPResponse, OtpCode, SESSION_ID};
+use crate::errors::ErrorTypes::UserLibError;
+use crate::globals::{HTTPResponse, OtpCode, SESSION_ID, WebApiState};
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
+use time::Duration;
 use userlib::creation::generate_new_user;
 use userlib::errors::GenericUserErrors;
 use userlib::models::ApiReqUser;
-
-use crate::globals::WebApiState;
 
 /// Registers a new user.
 /// Returns:
@@ -36,14 +35,15 @@ pub async fn register(
 	Json(payload): Json<ApiReqUser>,
 ) -> (StatusCode, CookieJar, Json<HTTPResponse<'static, OtpCode>>)
 {
-	let id = jar.get(SESSION_ID).map_or_else(
-		|| Session::new(Origin::Register).to_string(),
-		|cookie| cookie.value().to_owned(),
-	);
+	let session = Session::new(Origin::Register);
 
-	match generate_new_user(payload, &state.cache, &state.db, &id).await {
+	match generate_new_user(payload, &state.cache, &state.db, session.get_id()).await {
 		Ok(val) => {
-			let cookie = create_cookie(SESSION_ID, id);
+			let cookie = create_cookie(
+				SESSION_ID,
+				session.get_id().to_owned(),
+				Duration::minutes(5),
+			);
 			(
 				StatusCode::ACCEPTED,
 				jar.add(cookie),
@@ -57,18 +57,18 @@ pub async fn register(
 			(
 				StatusCode::CONFLICT,
 				jar,
-				Json(HTTPResponse::err(UserLibErrors(error))),
+				Json(HTTPResponse::err(UserLibError(error))),
 			)
 		}
 		Err(error) if error.error_code() == GenericUserErrors::InternalError => (
 			StatusCode::INTERNAL_SERVER_ERROR,
 			jar,
-			Json(HTTPResponse::err(UserLibErrors(error))),
+			Json(HTTPResponse::err(UserLibError(error))),
 		),
 		Err(error) => (
 			StatusCode::BAD_REQUEST,
 			jar,
-			Json(HTTPResponse::err(UserLibErrors(error))),
+			Json(HTTPResponse::err(UserLibError(error))),
 		),
 	}
 }

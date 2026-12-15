@@ -4,7 +4,7 @@ use userlib::UserlibEnvVars;
 use userlib::caches::UserCache;
 use userlib::creation::validate_new_user;
 use userlib::models::ApiReqUser;
-use userlib::retrieval::{get_user_by_id, get_user_by_mail, log_user_in};
+use userlib::retrieval::{check_credentials, get_user_by_id, get_user_by_mail};
 
 mod common;
 use common::send_to_userlib;
@@ -130,7 +130,7 @@ async fn log_in() -> Result<(), String>
 		birth_date: None,
 	};
 
-	let got_user = log_user_in(&f, &cache, &db, id)
+	let got_user = check_credentials(&f, &cache, &db, id)
 		.await
 		.map_err(|e| format!("Login failed: {}", e.error_code()))?;
 

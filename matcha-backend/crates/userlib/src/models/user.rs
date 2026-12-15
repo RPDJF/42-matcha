@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:51:38 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 18:40:06 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -134,7 +134,7 @@ impl BasicUser
 		Self::argon_creator()?
 			.verify_password(password.as_ref(), &hashed_pass)
 			.map_err(|val| match val {
-				Error::PasswordInvalid => GenericUserErrors::PasswordInvalid,
+				Error::PasswordInvalid => GenericUserErrors::InvalidCredentials,
 				_ => GenericUserErrors::InternalError,
 			})
 	}

@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 16:19:57 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:11:47 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 19:46:42 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,8 +25,8 @@ pub enum GenericUserErrors
 	AddressInvalid,
 	#[error("The address is already in use.")]
 	AddressInUse,
-	#[error("Incorrect password.")]
-	IncorrectPassword,
+	#[error("Invalid credentials.")]
+	InvalidCredentials,
 	#[error("Error validating password.")]
 	PasswordError(Vec<ValidatorError>),
 	#[error("Invalid password.")]
@@ -47,10 +47,10 @@ pub enum GenericUserErrors
 	PasswordNoDigit,
 	#[error("Validation timed out.")]
 	ValidationTimeout,
+	#[error("Invalid validation request.")]
+	InvalidValidationRequest,
 	#[error("Incorrect Validation Code.")]
 	IncorrectOTP,
-	#[error("Account not found.")]
-	AccountNotFound,
 	#[error("Account already exists.")]
 	AccountExists,
 	#[error("Too many Attempts.")]
@@ -96,7 +96,7 @@ impl FromUserlibErrors<DatacacheError> for ErrorDetails<GenericUserErrors>
 		let code = match err {
 			DatacacheError::EntryExpired => GenericUserErrors::ValidationTimeout,
 			DatacacheError::LockError => GenericUserErrors::InternalError,
-			DatacacheError::EntryNotFound => GenericUserErrors::AccountNotFound,
+			DatacacheError::EntryNotFound => GenericUserErrors::InvalidValidationRequest,
 			DatacacheError::EntryExists => GenericUserErrors::AccountExists,
 			DatacacheError::TooManyEntries => GenericUserErrors::TooManyAttempts,
 		};

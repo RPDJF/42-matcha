@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 03:28:17 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/26 15:32:02 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/13 17:28:50 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,8 @@ pub enum WebApiErrorTypes
 {
 	#[error("Session ID not provided.")]
 	NoSessionID,
+	#[error("Bad Session ID.")]
+	MalformedSessionID,
 	#[error("Internal Server Error.")]
 	InternalError,
 }
@@ -33,8 +35,8 @@ pub type WebApiErrors = ErrorDetails<WebApiErrorTypes>;
 #[serde(untagged)]
 pub enum ErrorTypes
 {
-	UserLibErrors(UserLibErrors),
-	WebApiErrors(WebApiErrors),
+	UserLibError(UserLibErrors),
+	WebApiError(WebApiErrors),
 }
 
 pub trait FromWebApiErrors<T>
