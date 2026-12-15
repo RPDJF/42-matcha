@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 18:53:59 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/13 21:17:57 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 01:48:00 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
+use time::Duration;
 use userlib::creation::generate_new_user;
 use userlib::errors::GenericUserErrors;
 use userlib::models::ApiReqUser;
@@ -38,7 +39,11 @@ pub async fn register(
 
 	match generate_new_user(payload, &state.cache, &state.db, session.get_id()).await {
 		Ok(val) => {
-			let cookie = create_cookie(SESSION_ID, session.get_id().to_owned());
+			let cookie = create_cookie(
+				SESSION_ID,
+				session.get_id().to_owned(),
+				Duration::minutes(5),
+			);
 			(
 				StatusCode::ACCEPTED,
 				jar.add(cookie),

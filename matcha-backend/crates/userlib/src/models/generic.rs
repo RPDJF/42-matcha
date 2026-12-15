@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 23:30:01 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/14 18:47:39 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 14:55:30 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,4 +35,17 @@ pub struct ApiRespBasicUser
 	pub email_address: String,
 	/// The user's unique identifier.
 	pub uuid: String,
+}
+
+pub trait HasUuid: Clone + Serialize
+{
+	fn get_uid(&self) -> &String;
+}
+
+impl HasUuid for ApiRespBasicUser
+{
+	fn get_uid(&self) -> &String
+	{
+		&self.uuid
+	}
 }

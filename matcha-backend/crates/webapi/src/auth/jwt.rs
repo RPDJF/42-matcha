@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 20:10:32 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/12 23:51:29 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 01:21:15 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,11 @@ pub static SECRET: OnceLock<Result<String, String>> = OnceLock::new();
 #[allow(clippy::cast_possible_truncation)]
 #[allow(clippy::arithmetic_side_effects)]
 #[allow(clippy::as_conversions)]
-pub fn create_token<T>(data: T, res_id: String, iss: &str) -> Result<String, WebApiErrorTypes>
+pub fn create_token<T>(
+	data: T,
+	res_id: String,
+	iss: &str,
+) -> Result<Claims<String>, WebApiErrorTypes>
 where
 	T: Clone + Serialize,
 {
@@ -56,5 +60,11 @@ where
 		.inspect_err(|e| Logger::err("JWT", &e))
 		.map_err(|_e| WebApiErrorTypes::InternalError)?;
 
-	Ok(token)
+	Ok(Claims {
+		exp: token_data.exp,
+		iat: token_data.iat,
+		iss: token_data.iss,
+		sub: token_data.sub,
+		data: token,
+	})
 }

@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/21 16:30:10 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/13 21:17:57 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/15 01:47:42 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum_extra::extract::CookieJar;
+use time::Duration;
 use userlib::errors::GenericUserErrors;
 use userlib::models::ApiReqUser;
 use userlib::retrieval::check_credentials;
@@ -34,7 +35,11 @@ pub async fn login(
 
 	match check_credentials(&payload, &state.cache, &state.db, session.get_id()).await {
 		Ok(val) => {
-			let cookie = create_cookie(SESSION_ID, session.get_id().to_owned());
+			let cookie = create_cookie(
+				SESSION_ID,
+				session.get_id().to_owned(),
+				Duration::minutes(5),
+			);
 			(
 				StatusCode::ACCEPTED,
 				jar.add(cookie),
