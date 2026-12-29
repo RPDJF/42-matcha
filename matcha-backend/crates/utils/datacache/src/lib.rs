@@ -6,10 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 02:33:34 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/11/25 19:45:47 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/29 19:04:39 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
+use crate::time::ToSeconds;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::{Arc, RwLock};
@@ -19,31 +20,27 @@ use crate::errors::DatacacheError;
 
 pub mod errors;
 
-///	Item entry in cache.
+pub mod time;
+
+/// Item entry in cache.
 struct CacheEntry<T>
 {
 	/// The item itself.
 	pub data: T,
-	///	Commented for now but left in in case it becomes useful.
+	/// The item's insertion timestamp.
 	//	pub crttime: u64,
-	///	Pre-computed expiry time.
+	/// Pre-computed expiry timestamp.
 	pub exptime: u64,
 }
 
-///	The datacache itself, a Hash Map of Key-Value pairs.
-///	Hidden behind an Atomic Reference Counter for longevity, and
-///	a `ReadWrite` Lock for concurrency.
+/// The datacache itself, a Hash Map of Key-Value pairs.
+/// Hidden behind an Atomic Reference Counter for longevity, and
+/// a `ReadWrite` Lock for concurrency.
 #[derive(Default, Clone)]
 pub struct DataCache<K, V>
 {
 	data: Arc<RwLock<HashMap<K, CacheEntry<V>>>>,
 }
-
-///	Newtype for Seconds in order to make sure the user is passing in Seconds,
-///	in case the Datacache ends up supporting other time frames (Milis, Hours)
-pub struct Seconds(pub u64);
-pub struct Minutes(pub u64);
-pub struct Hours(pub u64);
 
 // TODO:	Self-deleting items after exptime + 30s have passed.
 
@@ -74,7 +71,7 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 					if SystemTime::now()
 						.duration_since(UNIX_EPOCH)
 						.unwrap_or_default()
-						.as_millis() as u64
+						.as_secs()
 						> result.exptime
 					{
 						return Err(DatacacheError::EntryExpired);
@@ -96,25 +93,15 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 		&self,
 		key: &K,
 		value: &V,
-		expire_in: (Option<Hours>, Option<Minutes>, Option<Seconds>),
+		expire_in: &impl ToSeconds,
 	) -> Result<(), DatacacheError>
 	{
 		let stamp = SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			.unwrap_or_default()
-			.as_millis() as u64;
+			.as_secs();
 
-		let mut time_as_secs = 0;
-
-		if let Some(secs) = expire_in.2 {
-			time_as_secs += secs.0;
-		}
-		if let Some(mins) = expire_in.1 {
-			time_as_secs += mins.0 * 60;
-		}
-		if let Some(hours) = expire_in.0 {
-			time_as_secs += hours.0 * 60 * 60;
-		}
+		let time_as_secs = expire_in.to_seconds();
 
 		let new_table = CacheEntry {
 			data: value.to_owned(),
