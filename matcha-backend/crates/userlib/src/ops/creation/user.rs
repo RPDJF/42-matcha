@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/06/22 00:08:44 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/29 18:03:39 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/29 19:45:06 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ use crate::caches::UserCache;
 use crate::errors::{FromUserlibErrors, GenericUserErrors};
 use crate::models::repo::BasicUserRepo;
 use crate::models::{ApiReqUser, ApiRespBasicUser, BasicUser};
-use datacache::Minutes;
+use datacache::time::Minutes;
 use error_details::ErrorDetails;
 use logger::Logger;
 use rand::RngExt;
@@ -57,11 +57,7 @@ pub fn insert_into_hashmap(
 	let otp_and_user = (str.clone(), new_user);
 
 	// TODO: check pending duplicates
-	match datacache.insert(
-		&String::from(session_id),
-		&otp_and_user,
-		(None, Some(Minutes(5)), None),
-	) {
+	match datacache.insert(&String::from(session_id), &otp_and_user, &Minutes(5)) {
 		Ok(()) => Ok(str),
 		Err(val) => Err(ErrorDetails::from_userlib(val)),
 	}

@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 02:33:34 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/29 19:30:47 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/29 19:44:39 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,6 +120,10 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 		})
 	}
 
+	/// Gets the remaining time left of an item in the `DataCache`, in `Seconds`.
+	/// # Errors
+	/// Returns a `DatacacheError` containing a desctiption of the error that
+	/// occurred.
 	pub fn get_time_left(&self, key: &K) -> Result<Seconds, DatacacheError>
 	{
 		let stamp = SystemTime::now()
@@ -129,6 +133,10 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 		Ok(Seconds(self.retrieve(key)?.exptime - stamp))
 	}
 
+	/// Gets the total lifetime of an item in the `DataCache`, in `Seconds`.
+	/// # Errors
+	/// Returns a `DatacacheError` containing a desctiption of the error that
+	/// occurred.
 	pub fn get_total_delay(&self, key: &K) -> Result<Seconds, DatacacheError>
 	{
 		let item = self.retrieve(key)?;
