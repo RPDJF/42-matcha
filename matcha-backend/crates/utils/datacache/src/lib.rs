@@ -6,11 +6,11 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 02:33:34 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/29 19:04:39 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/29 19:30:47 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-use crate::time::ToSeconds;
+use crate::time::{Seconds, ToSeconds};
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::{Arc, RwLock};
@@ -23,12 +23,13 @@ pub mod errors;
 pub mod time;
 
 /// Item entry in cache.
+#[derive(Clone)]
 struct CacheEntry<T>
 {
 	/// The item itself.
 	pub data: T,
 	/// The item's insertion timestamp.
-	//	pub crttime: u64,
+	pub crttime: u64,
 	/// Pre-computed expiry timestamp.
 	pub exptime: u64,
 }
@@ -57,32 +58,36 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 		}
 	}
 
-	/// Retrieves an item from the datacache.
-	/// # Errors
-	/// Returns a `DatacacheError` containing a desctiption of the error that
-	/// occurred.
-	pub fn get(&self, key: &K) -> Result<V, DatacacheError>
+	fn retrieve(&self, key: &K) -> Result<CacheEntry<V>, DatacacheError>
 	{
 		let rlock = self.data.read();
+		let stamp = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_secs();
 
 		match rlock {
 			Ok(ref map) => {
 				if let Some(result) = map.get(key) {
-					if SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_secs()
-						> result.exptime
-					{
+					if stamp > result.exptime {
 						return Err(DatacacheError::EntryExpired);
 					}
-					return Ok(result.data.to_owned());
+					return Ok(result.to_owned());
 				}
 			}
 			Err(_) => return Err(DatacacheError::LockError),
 		}
 		drop(rlock);
 		Err(DatacacheError::EntryNotFound)
+	}
+
+	/// Retrieves an item from the datacache.
+	/// # Errors
+	/// Returns a `DatacacheError` containing a desctiption of the error that
+	/// occurred.
+	pub fn get(&self, key: &K) -> Result<V, DatacacheError>
+	{
+		Ok(self.retrieve(key)?.data)
 	}
 
 	/// Inserts an item into the datacache.
@@ -101,12 +106,10 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 			.unwrap_or_default()
 			.as_secs();
 
-		let time_as_secs = expire_in.to_seconds();
-
 		let new_table = CacheEntry {
 			data: value.to_owned(),
-			//	crttime: stamp,
-			exptime: stamp + (time_as_secs * 1000),
+			crttime: stamp,
+			exptime: stamp + expire_in.to_seconds(),
 		};
 
 		let wlock = self.data.write();
@@ -115,6 +118,21 @@ impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
 			map.insert(key.to_owned(), new_table);
 			Ok(())
 		})
+	}
+
+	pub fn get_time_left(&self, key: &K) -> Result<Seconds, DatacacheError>
+	{
+		let stamp = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_secs();
+		Ok(Seconds(self.retrieve(key)?.exptime - stamp))
+	}
+
+	pub fn get_total_delay(&self, key: &K) -> Result<Seconds, DatacacheError>
+	{
+		let item = self.retrieve(key)?;
+		Ok(Seconds(item.exptime - item.crttime))
 	}
 }
 

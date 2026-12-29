@@ -74,14 +74,17 @@ fn your_taking_too_long() -> Result<(), String>
 
 #[test]
 #[allow(clippy::panic_in_result_fn)]
-fn add_a_buncha_tings() -> Result<(), String>
+fn add_a_buncha_tings()
 {
+	let secs_to_wait = 3;
 	let cache = DataCache::new();
 	let user = User {
 		name: "John",
 		age: 69,
 	};
-	let key = String::from("Hi");
+	let key1 = String::from("Hi");
+	let key2 = String::from("Hi2");
+	let key3 = String::from("Hi3");
 
 	let added = Seconds(12) + Minutes(36) + Hours(52);
 	let addedsecs = Seconds(12) + Seconds(36) + Seconds(105_200);
@@ -91,17 +94,32 @@ fn add_a_buncha_tings() -> Result<(), String>
 	assert_eq!(addedsecs.to_seconds(), 105_248);
 	assert_eq!(addedhours.to_seconds(), 129_612);
 
-	cache.insert(&key, &user, &added).unwrap();
-	cache.insert(&key, &user, &addedsecs).unwrap();
-	cache.insert(&key, &user, &addedhours).unwrap();
+	cache.insert(&key1, &user, &added).unwrap();
+	cache.insert(&key2, &user, &addedsecs).unwrap();
+	cache.insert(&key3, &user, &addedhours).unwrap();
 
-	let duration = Duration::new(1, 0);
+	let duration = Duration::new(secs_to_wait, 0);
 	sleep(duration);
 
-	let ret = cache.get(&key);
-	match ret {
-		Ok(_) => return Err(String::from("Error! Got data back!")),
-		Err(_) => println!("Missed user, good."),
-	}
-	Ok(())
+	let delay = cache.get_time_left(&key1).unwrap();
+	let delaysecs = cache.get_time_left(&key2).unwrap();
+	let delayhours = cache.get_time_left(&key3).unwrap();
+
+	assert_eq!(delay.to_seconds(), added.to_seconds() - secs_to_wait);
+	assert_eq!(
+		delaysecs.to_seconds(),
+		addedsecs.to_seconds() - secs_to_wait
+	);
+	assert_eq!(
+		delayhours.to_seconds(),
+		addedhours.to_seconds() - secs_to_wait
+	);
+
+	let delta = cache.get_total_delay(&key1).unwrap();
+	let deltasecs = cache.get_total_delay(&key2).unwrap();
+	let deltahours = cache.get_total_delay(&key3).unwrap();
+
+	assert_eq!(delta.to_seconds(), added.to_seconds());
+	assert_eq!(deltasecs.to_seconds(), addedsecs.to_seconds());
+	assert_eq!(deltahours.to_seconds(), addedhours.to_seconds());
 }
