@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 02:33:34 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/29 19:44:39 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/30 23:26:18 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,8 @@ use crate::time::{Seconds, ToSeconds};
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::thread;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::errors::DatacacheError;
 
@@ -43,19 +44,41 @@ pub struct DataCache<K, V>
 	data: Arc<RwLock<HashMap<K, CacheEntry<V>>>>,
 }
 
-// TODO:	Self-deleting items after exptime + 30s have passed.
-
-#[allow(clippy::cast_possible_truncation)]
 #[allow(clippy::arithmetic_side_effects)]
-#[allow(clippy::as_conversions)]
-impl<K: Eq + Hash + Clone, V: Clone> DataCache<K, V>
+impl<K: Eq + Hash + Clone + Send + Sync + 'static, V: Clone + Send + Sync + 'static> DataCache<K, V>
 {
 	#[must_use]
 	pub fn new() -> Self
 	{
-		Self {
+		let res = Self {
 			data: Arc::new(RwLock::new(HashMap::new())),
-		}
+		};
+
+		let access = res.data.clone();
+		thread::spawn(move || {
+			loop {
+				thread::sleep(Duration::from_secs(60));
+				let mut dellock = access.write();
+				let stamp = SystemTime::now()
+					.duration_since(UNIX_EPOCH)
+					.unwrap_or_default()
+					.as_secs();
+
+				let _res = dellock
+					.as_mut()
+					.map_or(Err(DatacacheError::LockError), |map| {
+						map.retain(|_, v| v.exptime + 30 >= stamp);
+						if map.len() < map.capacity() / 3 && !map.is_empty() {
+							map.shrink_to_fit();
+						}
+						Ok(())
+					});
+
+				drop(dellock);
+			}
+		});
+
+		res
 	}
 
 	fn retrieve(&self, key: &K) -> Result<CacheEntry<V>, DatacacheError>
