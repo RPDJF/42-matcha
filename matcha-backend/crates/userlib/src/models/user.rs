@@ -6,7 +6,7 @@
 /*   By: fclivaz <fclivaz@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:42:41 by fclivaz           #+#    #+#             */
-/*   Updated: 2026/12/13 18:40:06 by fclivaz          ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/30 23:24:08 by fclivaz          ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -232,7 +232,7 @@ impl BasicUser
 			secret.as_bytes(),
 			Algorithm::Argon2id,
 			Version::V0x13,
-			Params::new(256 * 1024, 1, 8, None).map_err(|_e| GenericUserErrors::InternalError)?,
+			Params::new(128 * 1024, 1, 8, None).map_err(|_e| GenericUserErrors::InternalError)?,
 		)
 		.map_err(|_e| GenericUserErrors::InternalError)
 	}

@@ -1,3 +1,4 @@
+use crate::time::*;
 use std::thread::sleep;
 use std::time::Duration;
 
@@ -69,4 +70,56 @@ fn your_taking_too_long() -> Result<(), String>
 		Err(_) => println!("Missed user, good."),
 	}
 	Ok(())
+}
+
+#[test]
+#[allow(clippy::panic_in_result_fn)]
+fn add_a_buncha_tings()
+{
+	let secs_to_wait = 3;
+	let cache = DataCache::new();
+	let user = User {
+		name: "John",
+		age: 69,
+	};
+	let key1 = String::from("Hi");
+	let key2 = String::from("Hi2");
+	let key3 = String::from("Hi3");
+
+	let added = Seconds(12) + Minutes(36) + Hours(52);
+	let addedsecs = Seconds(12) + Seconds(36) + Seconds(105_200);
+	let addedhours = Seconds(12) + Hours(36);
+
+	assert_eq!(added.to_seconds(), 189_372);
+	assert_eq!(addedsecs.to_seconds(), 105_248);
+	assert_eq!(addedhours.to_seconds(), 129_612);
+
+	cache.insert(&key1, &user, &added).unwrap();
+	cache.insert(&key2, &user, &addedsecs).unwrap();
+	cache.insert(&key3, &user, &addedhours).unwrap();
+
+	let duration = Duration::new(secs_to_wait, 0);
+	sleep(duration);
+
+	let delay = cache.get_time_left(&key1).unwrap();
+	let delaysecs = cache.get_time_left(&key2).unwrap();
+	let delayhours = cache.get_time_left(&key3).unwrap();
+
+	assert_eq!(delay.to_seconds(), added.to_seconds() - secs_to_wait);
+	assert_eq!(
+		delaysecs.to_seconds(),
+		addedsecs.to_seconds() - secs_to_wait
+	);
+	assert_eq!(
+		delayhours.to_seconds(),
+		addedhours.to_seconds() - secs_to_wait
+	);
+
+	let delta = cache.get_total_delay(&key1).unwrap();
+	let deltasecs = cache.get_total_delay(&key2).unwrap();
+	let deltahours = cache.get_total_delay(&key3).unwrap();
+
+	assert_eq!(delta.to_seconds(), added.to_seconds());
+	assert_eq!(deltasecs.to_seconds(), addedsecs.to_seconds());
+	assert_eq!(deltahours.to_seconds(), addedhours.to_seconds());
 }
